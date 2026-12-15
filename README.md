@@ -2,15 +2,29 @@
 
 前后端分离的 BS 架构博客，包含 Go 后端 API、Nuxt 3 读者端（SSR）、Vue 3 管理端三部分，全部由 Docker Compose 编排。
 
+**在线文档**：<https://blog.951357.xyz/docs>（站内文档中心，含概览、部署运维手册、搭建复盘）
+
 ## 目录结构
 
 ```
 owner_people_web/
-├── blog-api/       Go + Gin + GORM 后端，含编排文件与备份脚本
+├── blog-api/       Go + Gin + GORM 后端，含编排文件、网关配置与备份脚本
+│   └── gateway/    统一入口 Nginx 配置（按路径分流，宝塔只需一条反代）
 ├── blog-web/       Nuxt 3 读者端（SSR，SEO 友好）
+│   └── content/docs/  文档中心内容（Markdown，随镜像构建）
 ├── blog-admin/     Vue 3 + Element Plus 管理端（SPA）
-└── 个人博客搭建方案.md   前期调研与方案文档
+└── README.md       仓库门面与文档入口
 ```
+
+## 文档导航
+
+| 文档 | 内容 |
+|---|---|
+| [项目概览](blog-web/content/docs/01-overview.md) | 技术栈、运行架构、代码结构、数据模型、接口 |
+| [部署与运维手册](blog-web/content/docs/02-deployment.md) | 上线步骤、网关反代、备份恢复、排障、监控、检查清单 |
+| [搭建方案与落地复盘](blog-web/content/docs/03-plan.md) | 选型对比、功能规划、实际落地差异与踩坑记录 |
+
+以上三篇同时发布在站内 `/docs`，内容与仓库内文件一致（文档源在 `blog-web/content/docs/`）。
 
 ## 技术栈
 
@@ -108,19 +122,21 @@ GET    /api/v1/admin/stats/overview     统计看板
 
 ## 生产部署（宝塔面板）
 
-> 下面是速览版。完整步骤（密钥生成、Nginx 配置片段、图片上传 https 处理、备份恢复、故障排查、上线检查清单）见 [部署文档.md](部署文档.md)。
+> 下面是速览版。完整步骤（密钥生成、网关分流规则、图片上传 https 处理、备份恢复、故障排查、监控告警、上线检查清单）见
+> [部署与运维手册](blog-web/content/docs/02-deployment.md) 或在线版 <https://blog.951357.xyz/docs/02-deployment>。
 
 ### 架构
 
-容器只监听本机，公网流量全部由宝塔 Nginx 按路径反代进入（单域名部署）：
+容器只监听本机，公网流量全部由宝塔 Nginx 收口，再由 `gateway` 容器按路径分流（单域名部署）：
 
 ```
-公网 443 ──▶ 宝塔 Nginx ──┬── /          ▶ 127.0.0.1:3080  读者端（blog-web）
-                          ├── /api/      ▶ 127.0.0.1:8080  API（blog-api）
-                          ├── /admin/    ▶ 127.0.0.1:8090  管理端（blog-admin）
-                          └── /blog/     ▶ 127.0.0.1:9002  MinIO 图片
+公网 443 ──▶ 宝塔 Nginx ──▶ 127.0.0.1:8088 gateway ──┬── /          ▶ web:3000    读者端
+                                                     ├── /api/      ▶ api:8080    API
+                                                     ├── /admin/    ▶ admin:80    管理端
+                                                     └── /blog/     ▶ minio:9000   MinIO 图片
 ```
 
+面板里只需一条全局反代 `/* → http://127.0.0.1:8088`，不需要（也不能）同时配目录反代。
 数据库、Redis、Meilisearch 均不对外暴露任何端口。
 
 ### 1. 准备密钥
@@ -154,20 +170,20 @@ curl http://127.0.0.1:8080/healthz
 
 ### 3. 宝塔建站与反代
 
-宝塔「网站」新建 1 个站点 `blog.example.com`，申请 Let's Encrypt 证书并开启强制 HTTPS，然后在站点配置文件里按路径反代：
+宝塔「网站」新建 1 个站点 `blog.example.com`，申请 Let's Encrypt 证书并开启强制 HTTPS，
+然后添加**一条全局反向代理**：
 
-| 路径 | 反代目标 | 备注 |
-|---|---|---|
-| `/` | `http://127.0.0.1:3080` | 读者端 |
-| `/api/` | `http://127.0.0.1:8080` | API |
-| `/admin/` | `http://127.0.0.1:8090/` | 末尾斜杠去掉前缀 |
-| `/blog/` | `http://127.0.0.1:9002` | 末尾不加斜杠，路径原样透传 |
+| 面板项 | 值 |
+|---|---|
+| 目标 URL | `http://127.0.0.1:8088` |
+| 发送域名 | `$host` |
 
-各 location 都要 `proxy_set_header Host $host;`，`/blog/` 还需要 `client_max_body_size 50m;`，否则 MinIO 签名校验会失败或图片传不上去。完整片段见 [部署文档.md](部署文档.md) 第 7 章。
+路径分流由 `blog-api/gateway/nginx.conf` 在容器内完成（`/api/`、`/admin/`、`/blog/`、`/`），
+面板里不要再加目录反代——宝塔不允许两者混用。新增路径只改网关配置后 `docker compose restart gateway`。
 
 ### 4. 防火墙
 
-宝塔「安全」只放行 `22 / 80 / 443`，关闭 8080、3080、8090、9002、5432、6379、7700 的公网访问。
+宝塔「安全」只放行 `22 / 80 / 443`，关闭 8088、8080、3080、8090、9002、5432、6379、7700 的公网访问。
 
 ### 5. 升级
 
@@ -205,6 +221,7 @@ docker compose exec backup-redis /scripts/backup.sh
 | M3 | 评论系统 + 审核流 + Redis 限流 + 蜜罐 | 12 项 E2E 全通过 |
 | M4 | Meilisearch 中文全文搜索 + 高亮 | 中文关键词命中 |
 | M5 | Redis 缓存 + 阅读统计 + 看板 + 定时备份 | 计数与落库一致 |
+| M6 | 深浅主题 + 个人主页 + 统一入口网关 + 站内文档中心 | 线上域名全路径可访问 |
 
 ## 安全说明
 

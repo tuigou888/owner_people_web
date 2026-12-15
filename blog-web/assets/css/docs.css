@@ -1,0 +1,221 @@
+/* 文档中心：列表页与正文页共用，颜色全部取自 main.css 的主题变量 */
+
+.docs-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 28px 88px;
+}
+
+/* 列表页 */
+.docs-hero {
+  max-width: 780px;
+  margin-bottom: 40px;
+}
+
+.docs-eyebrow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+
+.docs-hero h1 {
+  margin: 10px 0 14px;
+  font-size: 34px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.docs-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.docs-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.docs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--fg);
+  transition: border-color 0.25s, transform 0.25s, background 0.25s;
+}
+
+.docs-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.docs-card h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.docs-card-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.docs-card-meta {
+  margin: 6px 0 0;
+  color: var(--faint);
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+.docs-card-meta .dot {
+  margin: 0 6px;
+}
+
+/* 正文页：左侧导航 + 右侧正文 */
+.docs-detail {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.docs-side {
+  position: sticky;
+  top: 88px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.docs-side-title {
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.docs-toc-title {
+  margin-top: 26px;
+}
+
+.docs-side nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.docs-side nav a {
+  padding: 6px 10px;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  color: var(--fg-dim);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.docs-side nav a:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+.docs-side nav a.active {
+  color: var(--fg);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.docs-toc-list a {
+  font-size: 13px;
+  color: var(--muted);
+  border-left-color: var(--border);
+}
+
+.docs-toc-list a.lvl-3 {
+  padding-left: 22px;
+  font-size: 12.5px;
+}
+
+.docs-article {
+  min-width: 0;
+  max-width: 820px;
+}
+
+.docs-crumb {
+  margin: 0 0 18px;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.docs-article .prose {
+  margin-top: 8px;
+}
+
+.docs-article .prose h1 {
+  font-size: 30px;
+  margin: 0 0 18px;
+  letter-spacing: -0.02em;
+}
+
+/* 正文里的代码块与表格在长文档中容易溢出，单独收一下 */
+.docs-article .prose pre {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.docs-article .prose table {
+  display: block;
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+.docs-article .prose th {
+  white-space: nowrap;
+  background: var(--bg-elev);
+}
+
+.docs-article .prose h2,
+.docs-article .prose h3 {
+  scroll-margin-top: 84px;
+}
+
+@media (max-width: 900px) {
+  .docs-page {
+    padding: 32px 20px 64px;
+  }
+
+  .docs-hero h1 {
+    font-size: 27px;
+  }
+
+  .docs-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .docs-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .docs-side nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

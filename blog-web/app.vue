@@ -20,6 +20,7 @@ function goSearch() {
         <nav>
           <NuxtLink to="/">主页</NuxtLink>
           <NuxtLink to="/posts">文章</NuxtLink>
+          <NuxtLink to="/docs">文档</NuxtLink>
           <form class="site-search" @submit.prevent="goSearch">
             <input v-model="kw" placeholder="搜索文章…" aria-label="搜索文章" />
           </form>
