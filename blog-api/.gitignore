@@ -1,0 +1,7 @@
+*.exe
+*.out
+/bin/
+/tmp/
+.env
+# 备份产物不入库
+/backups/

@@ -1,3 +1,106 @@
-# owner_people_web
+# 个人博客系统
 
-占位仓库，内容待补充。
+前后端分离的 BS 架构博客，包含 Go 后端 API、Nuxt 3 读者端（SSR）、Vue 3 管理端三部分，全部由 Docker Compose 编排。
+
+## 目录结构
+
+```
+owner_people_web/
+├── blog-api/       Go + Gin + GORM 后端，含编排文件与备份脚本
+├── blog-web/       Nuxt 3 读者端（SSR，SEO 友好）
+├── blog-admin/     Vue 3 + Element Plus 管理端（SPA）
+└── 个人博客搭建方案.md   前期调研与方案文档
+```
+
+## 技术栈
+
+| 层 | 选型 |
+|---|---|
+| 后端 | Go + Gin + GORM + golang-jwt |
+| 数据库 | PostgreSQL 16（AutoMigrate 开发期建表） |
+| 缓存 / 计数 | Redis 7（页面缓存、阅读计数、评论限流） |
+| 全文搜索 | Meilisearch v1.12（中文分词内置） |
+| 对象存储 | MinIO（预签名 URL 直传） |
+| 读者端 | Nuxt 3 + SSR |
+| 管理端 | Vue 3 + Vite + Element Plus + md-editor-v3 |
+
+## 快速启动
+
+```bash
+cd blog-api
+cp .env.example .env      # 生产环境请改 JWT_SECRET / ADMIN_PASSWORD
+docker compose up -d --build
+curl http://localhost:8080/healthz
+```
+
+| 服务 | 地址 | 说明 |
+|---|---|---|
+| 读者端 | http://localhost:3080 | 列表 / 详情 / 评论 / 搜索 |
+| 管理端 | http://localhost:8090 | 默认 admin / admin123 |
+| API | http://localhost:8080 | REST 接口 |
+| MinIO 控制台 | http://localhost:9001 | 图片对象存储 |
+| Meilisearch | http://localhost:7700 | 搜索索引 |
+
+> 宿主机的 3000 / 9000 端口若被其他服务占用，映射已分别改为 3080 / 9002。
+
+## 接口一览
+
+**公开**
+
+```
+GET    /healthz                       健康检查（PG + Redis）
+GET    /api/v1/posts                  文章列表（分页）
+GET    /api/v1/posts/:slug            文章详情（阅读数 +1）
+GET    /api/v1/posts/:slug/comments   已审核评论
+POST   /api/v1/posts/:slug/comments   提交评论（限流 1/分钟/IP）
+GET    /api/v1/search?q=              全文搜索
+```
+
+**管理端（JWT）**
+
+```
+POST   /api/v1/admin/login              登录换取 JWT
+GET    /api/v1/admin/posts              全量列表（含草稿，可搜索）
+POST   /api/v1/admin/posts              新建
+GET    /api/v1/admin/posts/:id          详情
+PUT    /api/v1/admin/posts/:id          更新
+DELETE /api/v1/admin/posts/:id          删除
+POST   /api/v1/admin/upload/presign     图片预签名直传
+GET    /api/v1/admin/comments           评论列表（按状态筛选）
+PUT    /api/v1/admin/comments/:id/status 审核（1 通过 / 2 拒绝）
+DELETE /api/v1/admin/comments/:id       删除评论
+GET    /api/v1/admin/stats/overview     统计看板
+```
+
+## 数据备份
+
+`blog-api/scripts/backup.sh` 由两个官方镜像容器每天 03:00 执行：
+
+- `backup-db`（postgres:16-alpine）→ `pg_dump` 逻辑备份
+- `backup-redis`（redis:7-alpine）→ `redis-cli --rdb` 快照
+
+产物落在 `blog-api/backups/`（已 gitignore），保留 7 天。手动执行：
+
+```bash
+docker compose exec backup-db /scripts/backup.sh
+docker compose exec backup-redis /scripts/backup.sh
+```
+
+## 已完成里程碑
+
+| 阶段 | 内容 | 验收 |
+|---|---|---|
+| M0 | 项目骨架 + 编排 + 健康检查 | `docker compose up` 全绿 |
+| M1 | 读者端 SSR 列表/详情 + SEO meta | 服务端直出 HTML |
+| M2 | 管理端 CRUD + Markdown 编辑器 + 图片直传 + 内容净化 | 预签名直传 PUT/GET 200 |
+| M3 | 评论系统 + 审核流 + Redis 限流 + 蜜罐 | 12 项 E2E 全通过 |
+| M4 | Meilisearch 中文全文搜索 + 高亮 | 中文关键词命中 |
+| M5 | Redis 缓存 + 阅读统计 + 看板 + 定时备份 | 计数与落库一致 |
+
+## 安全说明
+
+- 文章 `content_html` 落库前经 bluemonday UGC 白名单净化
+- 评论内容走 StrictPolicy，剥离全部 HTML 标签
+- 评论提交每 IP 每分钟 1 条，并有隐藏蜜罐字段拦截机器人
+- 管理接口全部走 JWT 鉴权，未携带返回 401
+- 生产环境务必替换 `.env` 中的 `JWT_SECRET`、`ADMIN_PASSWORD`、MinIO 与 Meilisearch 密钥
