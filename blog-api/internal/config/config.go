@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"time"
 )
@@ -45,19 +46,33 @@ func Load() *Config {
 		DBHost:             get("DB_HOST", "127.0.0.1"),
 		DBPort:             get("DB_PORT", "5432"),
 		DBUser:             get("DB_USER", "blog"),
-		DBPassword:         get("DB_PASSWORD", "blog123"),
+		DBPassword:         get("DB_PASSWORD", ""),
 		DBName:             get("DB_NAME", "blog"),
 		RedisAddr:          get("REDIS_ADDR", "127.0.0.1:6379"),
-		JWTSecret:          get("JWT_SECRET", "dev_secret_change_me"),
+		JWTSecret:          get("JWT_SECRET", ""),
 		JWTTTL:             ttl,
 		AdminUser:          get("ADMIN_USER", "admin"),
-		AdminPass:          get("ADMIN_PASSWORD", "admin123"),
+		AdminPass:          get("ADMIN_PASSWORD", ""),
 		MinioEndpoint:      get("MINIO_ENDPOINT", "minio:9000"),
 		MinioPublicBaseURL: get("MINIO_PUBLIC_BASE_URL", "http://localhost:9002"),
 		MinioBucket:        get("MINIO_BUCKET", "blog"),
-		MinioAccessKey:     get("MINIO_ACCESS_KEY", "blogadmin"),
-		MinioSecretKey:     get("MINIO_SECRET_KEY", "blog123456"),
+		MinioAccessKey:     get("MINIO_ACCESS_KEY", ""),
+		MinioSecretKey:     get("MINIO_SECRET_KEY", ""),
 		MeiliHost:          get("MEILI_HOST", "http://127.0.0.1:7700"),
-		MeiliMasterKey:     get("MEILI_MASTER_KEY", "dev_meili_master_key"),
+		MeiliMasterKey:     get("MEILI_MASTER_KEY", ""),
 	}
+}
+
+// Validate 校验必须显式提供的敏感配置，避免用弱默认值启动
+func (c *Config) Validate() error {
+	if len(c.JWTSecret) < 16 {
+		return errors.New("JWT_SECRET 未设置或不足 16 位，请用 openssl rand -hex 32 生成")
+	}
+	if len(c.AdminPass) < 8 {
+		return errors.New("ADMIN_PASSWORD 未设置或不足 8 位")
+	}
+	if c.DBPassword == "" {
+		return errors.New("DB_PASSWORD 未设置")
+	}
+	return nil
 }

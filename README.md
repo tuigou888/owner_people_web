@@ -28,15 +28,20 @@ owner_people_web/
 
 ```bash
 cd blog-api
-cp .env.example .env      # 生产环境请改 JWT_SECRET / ADMIN_PASSWORD
+cp .env.example .env
+# 逐项填入密钥：openssl rand -hex 32
+$EDITOR .env
 docker compose up -d --build
 curl http://localhost:8080/healthz
 ```
 
+> `.env.example` 中所有密钥均为空，缺失时 compose 会直接报错拒绝启动，不会用弱默认口令运行。
+> `.env` 已被 gitignore，不会入库。
+
 | 服务 | 地址 | 说明 |
 |---|---|---|
 | 读者端 | http://localhost:3080 | 列表 / 详情 / 评论 / 搜索 |
-| 管理端 | http://localhost:8090 | 默认 admin / admin123 |
+| 管理端 | http://localhost:8090 | 账号见 .env 的 ADMIN_USER / ADMIN_PASSWORD |
 | API | http://localhost:8080 | REST 接口 |
 | MinIO 控制台 | http://localhost:9001 | 图片对象存储 |
 | Meilisearch | http://localhost:7700 | 搜索索引 |
@@ -103,4 +108,4 @@ docker compose exec backup-redis /scripts/backup.sh
 - 评论内容走 StrictPolicy，剥离全部 HTML 标签
 - 评论提交每 IP 每分钟 1 条，并有隐藏蜜罐字段拦截机器人
 - 管理接口全部走 JWT 鉴权，未携带返回 401
-- 生产环境务必替换 `.env` 中的 `JWT_SECRET`、`ADMIN_PASSWORD`、MinIO 与 Meilisearch 密钥
+- 代码内不存在弱默认口令：`JWT_SECRET`、`ADMIN_PASSWORD`、`DB_PASSWORD` 缺失时进程直接拒绝启动
