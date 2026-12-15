@@ -39,8 +39,8 @@ $EDITOR .env            # 逐项填入，密钥用 openssl rand -hex 32 生成
 # 1) 只起 PostgreSQL / Redis / Meilisearch / MinIO（端口已映射到宿主机）
 make infra
 
-# 2) 后端：http://localhost:8080（自动加载 .env）
-make dev-api
+# 2) 后端：http://localhost:8080
+go run ./cmd/server
 
 # 3) 读者端：http://localhost:3000（另开终端）
 cd ../blog-web && npm run dev
@@ -49,9 +49,9 @@ cd ../blog-web && npm run dev
 cd ../blog-admin && npm run dev
 ```
 
-> 直接 `go run ./cmd/server` 也能启动（会自动读 `.env`），但 MinIO 地址默认指向容器名，
-> 图片上传会 503；`make dev-api` 已把它改成宿主机 `127.0.0.1:9002`。
-> 前端两端的 API 地址默认就是 `http://localhost:8080`，无需额外配置 `.env`。
+> 后端启动时自动加载 `blog-api/.env`，无需 `export`。`MINIO_ENDPOINT` 在 `.env` 里指向
+> `127.0.0.1:9002`（宿主机映射端口）；容器部署时由 compose 注入 `minio:9000`，同一份 `.env` 通用。
+> 前端两端的 API 地址默认就是 `http://localhost:8080`，无需额外配置。
 
 ### 方式二：全容器部署（接近生产）
 

@@ -38,6 +38,16 @@ func get(key, def string) string {
 	return def
 }
 
+// first 返回第一个非空值，用于兼容同一含义的多个环境变量名
+func first(vals ...string) string {
+	for _, v := range vals {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
 func Load() *Config {
 	// 本地开发直接 go run：自动加载当前目录 .env；文件不存在或已注入环境变量时忽略
 	_ = godotenv.Load()
@@ -60,8 +70,9 @@ func Load() *Config {
 		MinioEndpoint:      get("MINIO_ENDPOINT", "minio:9000"),
 		MinioPublicBaseURL: get("MINIO_PUBLIC_BASE_URL", "http://localhost:9002"),
 		MinioBucket:        get("MINIO_BUCKET", "blog"),
-		MinioAccessKey:     get("MINIO_ACCESS_KEY", ""),
-		MinioSecretKey:     get("MINIO_SECRET_KEY", ""),
+		// 兼容 .env 里的 MINIO_ROOT_USER/PASSWORD 命名，本地 go run 与容器内共用一份配置
+		MinioAccessKey: first(get("MINIO_ACCESS_KEY", ""), get("MINIO_ROOT_USER", "")),
+		MinioSecretKey: first(get("MINIO_SECRET_KEY", ""), get("MINIO_ROOT_PASSWORD", "")),
 		MeiliHost:          get("MEILI_HOST", "http://127.0.0.1:7700"),
 		MeiliMasterKey:     get("MEILI_MASTER_KEY", ""),
 	}
