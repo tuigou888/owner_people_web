@@ -1,5 +1,8 @@
 FROM node:22-alpine AS build
 WORKDIR /src
+# 管理端 API 地址在打包时固化，构建时通过 --build-arg 传入
+ARG VITE_API_BASE=http://localhost:8080
+ENV VITE_API_BASE=$VITE_API_BASE
 COPY package.json package-lock.json* ./
 RUN npm ci || npm install
 COPY . .

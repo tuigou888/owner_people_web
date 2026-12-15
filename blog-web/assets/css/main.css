@@ -55,10 +55,13 @@ a:hover {
 }
 
 .header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 18px 20px;
+  gap: 16px;
+  padding: 18px 28px;
 }
 
 .brand {
@@ -67,8 +70,29 @@ a:hover {
   color: var(--fg);
 }
 
+.brand-dot {
+  color: var(--accent);
+}
+
+.header-inner nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
 .header-inner nav a {
-  margin-left: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.header-inner nav a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.header-inner nav a.router-link-active {
+  color: var(--fg);
+  font-weight: 600;
 }
 
 .site-footer {
@@ -77,6 +101,76 @@ a:hover {
   padding: 20px 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+.footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* 滚动淡入（配合 v-reveal 指令） */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* 主页深色主题下的页头 / 页脚 */
+.header-dark {
+  background: #05060a;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+.header-dark .brand {
+  color: #eef1f6;
+}
+
+.header-dark nav a {
+  color: #a8b0c0;
+}
+
+.header-dark nav a:hover,
+.header-dark nav a.router-link-active {
+  color: #c6f24e;
+}
+
+.header-dark .site-search input {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e6ebf3;
+}
+
+.header-dark .site-search input::placeholder {
+  color: #6d7484;
+}
+
+.footer-dark {
+  background: #05060a;
+  border-top-color: rgba(255, 255, 255, 0.07);
+  color: #6d7484;
+  margin-top: 0;
+}
+
+/* 主页：根元素也铺深色，避免 iOS 过滚动 / 首屏前露出亮色 */
+html.home-root,
+html.home-root body {
+  background: #05060a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* 首页列表 */

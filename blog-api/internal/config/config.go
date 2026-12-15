@@ -73,8 +73,8 @@ func Load() *Config {
 		// 兼容 .env 里的 MINIO_ROOT_USER/PASSWORD 命名，本地 go run 与容器内共用一份配置
 		MinioAccessKey: first(get("MINIO_ACCESS_KEY", ""), get("MINIO_ROOT_USER", "")),
 		MinioSecretKey: first(get("MINIO_SECRET_KEY", ""), get("MINIO_ROOT_PASSWORD", "")),
-		MeiliHost:          get("MEILI_HOST", "http://127.0.0.1:7700"),
-		MeiliMasterKey:     get("MEILI_MASTER_KEY", ""),
+		MeiliHost:      get("MEILI_HOST", "http://127.0.0.1:7700"),
+		MeiliMasterKey: get("MEILI_MASTER_KEY", ""),
 	}
 }
 

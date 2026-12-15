@@ -32,8 +32,7 @@ services:
       MEILI_ENV: development
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?请先设置 MEILI_MASTER_KEY（见 .env.example）}
       MEILI_NO_ANALYTICS: "true"
-    ports:
-      - "7700:7700"
+    # 不对宿主机暴露端口：API 走容器内网访问；本地调试用 docker-compose.dev.yml 暴露
     volumes:
       - meilidata:/meili_data
 
@@ -43,10 +42,10 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-blogadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?请先设置 MINIO_ROOT_PASSWORD（见 .env.example）}
-    # 宿主机 9000/3000 已被其他服务占用：对象存储映射 9002，控制台 9001
+    # 对象存储：只监听本机，由宝塔 Nginx 反代到图片域名
     ports:
-      - "9002:9000"
-      - "9001:9001"
+      - "127.0.0.1:9002:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - miniodata:/data
     healthcheck:
@@ -70,14 +69,16 @@ services:
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?请先设置 ADMIN_PASSWORD（见 .env.example）}
       MINIO_ENDPOINT: minio:9000
-      MINIO_PUBLIC_BASE_URL: http://localhost:9002
+      # 图片对外地址：生产填图片域名（如 https://img.example.com）
+      MINIO_PUBLIC_BASE_URL: ${MINIO_PUBLIC_BASE_URL:-http://localhost:9002}
       MINIO_BUCKET: blog
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-blogadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?请先设置 MINIO_ROOT_PASSWORD（见 .env.example）}
       MEILI_HOST: http://meilisearch:7700
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?请先设置 MEILI_MASTER_KEY（见 .env.example）}
     ports:
-      - "8080:8080"
+      # 只监听本机，由宝塔 Nginx 反代到 api 域名
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -128,20 +129,24 @@ services:
     restart: unless-stopped
 
   admin:
-    build: ../blog-admin
+    build:
+      context: ../blog-admin
+      args:
+        # 前端打包时固化的 API 地址，生产填 API 域名
+        VITE_API_BASE: ${PUBLIC_API_BASE:-http://localhost:8080}
     ports:
-      - "8090:80"
+      - "127.0.0.1:8090:80"
     depends_on:
       - api
 
   web:
     build: ../blog-web
     environment:
-      # SSR 服务端走容器网络，浏览器走宿主机映射端口
+      # SSR 服务端走容器网络，浏览器走对外域名（生产填 https://api.example.com）
       NUXT_API_BASE: http://api:8080
-      NUXT_PUBLIC_API_BASE: http://localhost:8080
+      NUXT_PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://localhost:8080}
     ports:
-      - "3080:3000"
+      - "127.0.0.1:3080:3000"
     depends_on:
       - api
 

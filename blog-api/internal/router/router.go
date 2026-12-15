@@ -40,6 +40,7 @@ func Setup(db *gorm.DB, rdb *redis.Client, cfg *config.Config, store *storage.Cl
 	comment := &handler.CommentHandler{Svc: commentSvc}
 	searchH := &handler.SearchHandler{Client: meili}
 	statsH := &handler.StatsHandler{Svc: stats}
+	siteH := &handler.SiteHandler{Svc: service.NewSiteService(db)}
 
 	r.GET("/healthz", health.Check)
 
@@ -48,6 +49,7 @@ func Setup(db *gorm.DB, rdb *redis.Client, cfg *config.Config, store *storage.Cl
 	v1.GET("/posts/:slug", post.GetBySlug)
 	v1.GET("/posts/:slug/comments", comment.List)
 	v1.GET("/search", searchH.Search)
+	v1.GET("/site/overview", siteH.Overview)
 	// 提交评论：每 IP 每分钟最多 1 条
 	v1.POST("/posts/:slug/comments",
 		middleware.RateLimit(rdb, "comment", 1, time.Minute), comment.Submit)

@@ -26,3 +26,11 @@ export interface PostListResp {
   page: number
   page_size: number
 }
+
+/** 主页概览，接口 /api/v1/site/overview 的真实统计 */
+export interface SiteOverview {
+  posts_total: number
+  views_total: number
+  tags_total: number
+  latest: Post[]
+}

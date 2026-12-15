@@ -106,6 +106,78 @@ DELETE /api/v1/admin/comments/:id       删除评论
 GET    /api/v1/admin/stats/overview     统计看板
 ```
 
+## 生产部署（宝塔面板）
+
+### 架构
+
+容器只监听本机，公网流量全部由宝塔 Nginx 反代进入：
+
+```
+公网 443 ──▶ 宝塔 Nginx ──┬──▶ 127.0.0.1:3080  读者端（blog-web）
+                          ├──▶ 127.0.0.1:8090  管理端（blog-admin）
+                          ├──▶ 127.0.0.1:8080  API（blog-api）
+                          └──▶ 127.0.0.1:9002  MinIO 图片
+```
+
+数据库、Redis、Meilisearch 均不对外暴露任何端口。
+
+### 1. 准备密钥
+
+```bash
+cd /www/wwwroot/blog/blog-api
+cp .env.example .env
+openssl rand -hex 16   # → DB_PASSWORD
+openssl rand -hex 32   # → JWT_SECRET
+openssl rand -hex 12   # → ADMIN_PASSWORD（管理端登录密码）
+openssl rand -hex 24   # → MEILI_MASTER_KEY
+openssl rand -hex 16   # → MINIO_ROOT_PASSWORD
+$EDITOR .env
+```
+
+再追加对外地址（换成自己的域名）：
+
+```dotenv
+PUBLIC_API_BASE=https://api.example.com
+MINIO_PUBLIC_BASE_URL=https://img.example.com
+```
+
+### 2. 启动
+
+```bash
+cd /www/wwwroot/blog/blog-api
+docker compose up -d --build
+curl http://127.0.0.1:8080/healthz
+```
+
+### 3. 宝塔建站与反代
+
+宝塔「网站」新建 4 个站点，每个都申请 Let's Encrypt 证书并设置「反向代理」：
+
+| 域名 | 反代目标 |
+|---|---|
+| `blog.example.com` | `http://127.0.0.1:3080` |
+| `admin.example.com` | `http://127.0.0.1:8090` |
+| `api.example.com` | `http://127.0.0.1:8080` |
+| `img.example.com` | `http://127.0.0.1:9002` |
+
+反代时需保留 Host 头（宝塔默认开启），否则 MinIO 的签名校验会失败。
+
+### 4. 防火墙
+
+宝塔「安全」只放行 `22 / 80 / 443`，关闭 8080、3080、8090、9002、5432、6379、7700 的公网访问。
+
+### 5. 升级
+
+```bash
+cd /www/wwwroot/blog && git pull
+cd blog-api && docker compose up -d --build
+```
+
+### 6. 备份外迁
+
+容器每天 03:00 生成备份到 `blog-api/backups/`。宝塔「计划任务」增加一条 shell 任务，
+把该目录同步到异地（rsync / 对象存储 / 另一台机器），实现异机备份。
+
 ## 数据备份
 
 `blog-api/scripts/backup.sh` 由两个官方镜像容器每天 03:00 执行：
