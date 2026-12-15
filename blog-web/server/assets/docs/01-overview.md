@@ -139,7 +139,7 @@ curl http://127.0.0.1:8080/healthz   # {"status":{"postgres":"ok","redis":"ok"}}
 ## 5. 代码结构
 
 ```
-owner_people_web/
+blog/
 ├── blog-api/                 Go 后端与编排
 │   ├── cmd/server/main.go    进程入口：加载配置 → 连依赖 → 迁移 → 起 HTTP
 │   ├── internal/

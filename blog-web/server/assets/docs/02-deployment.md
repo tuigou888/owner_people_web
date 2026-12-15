@@ -10,7 +10,7 @@ order: 2
 > 版本基线：Go 1.26 / Nuxt 3.14 / Vue 3.5 / PostgreSQL 16 / Redis 7 / Meilisearch 1.12 / MinIO。
 > 前置阅读：[项目概览](01-overview.md)（架构与代码结构）、[搭建方案与落地复盘](03-plan.md)（选型与规划）。
 >
-> 文中域名统一用 `blog.example.com` 作示例，替换成自己的域名即可（当前线上实例为 `blog.951357.xyz`）。
+> 文中域名、路径、账号一律为示例值（`blog.example.com`、`/www/wwwroot/blog` 等），部署时替换成自己的即可。
 
 ---
 
@@ -145,7 +145,7 @@ docker compose version    # Docker Compose version v2.x
 | `/admin/` | `admin:80` | 管理端 SPA（构建时带 `/admin/` 前缀） |
 | `/blog/` | `minio:9000` | MinIO 图片，`/blog` 是存储桶名，路径不可改写 |
 
-> 文中域名统一用 `blog.example.com` 作示例，替换成自己的域名即可（如 `blog.951357.xyz`）。
+> 域名按自己的实际情况替换。
 > 如果不想用网关、或想用 4 个独立子域（blog / admin / api / img），见
 > [7.8 不用网关的写法](#78-可选不用网关在宝塔直接写四条-location)与
 > [7.9 独立子域名方案](#79-可选独立子域名方案)。
@@ -156,7 +156,7 @@ docker compose version    # Docker Compose version v2.x
 
 ```bash
 mkdir -p /www/wwwroot && cd /www/wwwroot
-git clone git@github.com:tuigou888/owner_people_web.git blog
+git clone <你的仓库地址> blog
 cd blog
 ```
 
@@ -177,11 +177,9 @@ cd blog
 
 > compose 文件位于 `blog-api/`，所有 `docker compose` 命令都要先 `cd /www/wwwroot/blog/blog-api`。后续命令默认在该目录执行。
 >
-> 若代码放在其他目录，把命令里的路径同步替换即可。当前线上实例的实际路径是
-> `/www/wwwroot/blog.951357.xyz/owner_people_web/`，因此对应命令为
-> `cd /www/wwwroot/blog.951357.xyz/owner_people_web/blog-api`。
-> 注意 **compose 项目名取自目录名**，数据卷名会变成 `<目录名>_pgdata` 这种形式
-> （该实例中是 `owner_people_web_pgdata`），执行备份恢复命令前先用 `docker volume ls` 确认实际卷名。
+> 若代码放在其他目录，把命令里的路径同步替换即可。
+> 注意 **compose 项目名取自目录名**，数据卷名会变成 `<目录名>_pgdata` 这种形式，
+> 执行备份恢复命令前先用 `docker volume ls` 确认实际卷名。
 
 ---
 
@@ -807,7 +805,7 @@ docker run --rm \
 宝塔「计划任务」→「Shell 脚本」，每天凌晨 04:00 执行，把备份推到另一台机器或对象存储：
 
 ```bash
-rsync -az --delete /www/wwwroot/blog/blog-api/backups/ backup@10.0.0.9:/data/blog-backup/
+rsync -az --delete /www/wwwroot/blog/blog-api/backups/ backup@<备份主机IP>:/data/blog-backup/
 ```
 
 异地至少保留一份，避免服务器整体故障导致本地备份一起丢失。

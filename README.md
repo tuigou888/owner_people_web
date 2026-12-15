@@ -2,12 +2,12 @@
 
 前后端分离的 BS 架构博客，包含 Go 后端 API、Nuxt 3 读者端（SSR）、Vue 3 管理端三部分，全部由 Docker Compose 编排。
 
-**在线文档**：<https://blog.951357.xyz/docs>（站内文档中心，含概览、部署运维手册、搭建复盘）
+**在线文档**：站内 `/docs`（文档中心，含概览、部署运维手册、搭建复盘）
 
 ## 目录结构
 
 ```
-owner_people_web/
+blog/
 ├── blog-api/       Go + Gin + GORM 后端，含编排文件、网关配置与备份脚本
 │   └── gateway/    统一入口 Nginx 配置（按路径分流，宝塔只需一条反代）
 ├── blog-web/       Nuxt 3 读者端（SSR，SEO 友好）
@@ -123,7 +123,7 @@ GET    /api/v1/admin/stats/overview     统计看板
 ## 生产部署（宝塔面板）
 
 > 下面是速览版。完整步骤（密钥生成、网关分流规则、图片上传 https 处理、备份恢复、故障排查、监控告警、上线检查清单）见
-> [部署与运维手册](blog-web/server/assets/docs/02-deployment.md) 或在线版 <https://blog.951357.xyz/docs/02-deployment>。
+> [部署与运维手册](blog-web/server/assets/docs/02-deployment.md) 或站内 `/docs/02-deployment`。
 
 ### 架构
 
