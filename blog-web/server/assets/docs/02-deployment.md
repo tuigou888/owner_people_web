@@ -332,7 +332,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:9002/minio/health/live
 | 项 | 操作 | 预期 |
 |---|---|---|
 | 读者端 | 打开 `https://blog.example.com` | 深色主页 + 粒子背景，右上角有主题切换按钮 |
-| 文章列表 | 点「文章」或访问 `/posts` | 有数据；空库时提示「API 暂不可用」以外的正常空态 |
+| 文章列表 | 点「文章」或访问 `/posts` | 有数据；空库时显示正常空态文案 |
 | 搜索 | 搜索框输入关键词 | 返回结果并高亮 |
 | 管理端登录 | 打开 `https://blog.example.com/admin/`，用 `ADMIN_USER` / `ADMIN_PASSWORD` 登录 | 进入后台 |
 | 发文 | 新建文章 → 发布 | 读者端列表出现该文 |
@@ -879,7 +879,7 @@ docker volume rm blog-api_pgdata
 docker compose up -d
 ```
 
-### 12.2 页面提示「API 暂不可用」/ 502
+### 12.2 页面提示加载失败 / 502
 
 ```bash
 curl -s http://127.0.0.1:8080/healthz
@@ -1039,8 +1039,8 @@ select id, author_name, status, created_at from comments order by id desc limit 
 | 网关 | `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8088/` | `200` |
 | 公网入口 | `curl -s -o /dev/null -w '%{http_code}' https://blog.example.com/` | `200` |
 
-`healthz` 返回 503 说明 PG 或 Redis 不可用，此时页面会出现「API 暂不可用」，先看
-[12.2](#122-页面提示api-暂不可用--502)。
+`healthz` 返回 503 说明 PG 或 Redis 不可用，此时读者端会提示文章列表加载失败，先看
+[12.2](#122-页面提示加载失败--502)。
 
 ### 15.2 资源巡检
 

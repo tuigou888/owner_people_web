@@ -5,10 +5,10 @@ const api = useApi()
 const route = useRoute()
 const page = computed(() => Math.max(1, Number(route.query.page) || 1))
 
-const { data: resp, error } = await useAsyncData(
+const { data: resp, error, pending, refresh } = await useAsyncData(
   `posts-page-${page.value}`,
   () => api<PostListResp>('/api/v1/posts', { query: { page: page.value } }),
-  { watch: [page] },
+  { watch: [page], retry: 2 },
 )
 
 const posts = computed(() => resp.value?.data ?? [])
@@ -32,11 +32,11 @@ useHead({ title: '文章档案' })
     </p>
 
     <div v-if="error" class="empty">
-      <p>API 暂不可用，页面拿不到文章列表。</p>
-      <p class="hint">
-        先启动依赖与后端：<code>cd blog-api &amp;&amp; make infra</code>，另开终端
-        <code>go run ./cmd/server</code>，然后刷新本页。
-      </p>
+      <p>文章列表加载失败，请稍后重试。</p>
+      <p class="hint">如果刚完成部署或网络抖动，稍等几秒再试即可恢复。</p>
+      <button type="button" class="retry" :disabled="pending" @click="refresh()">
+        {{ pending ? '正在重新加载…' : '重新加载' }}
+      </button>
     </div>
     <p v-else-if="!posts.length" class="empty">还没有文章，先到管理端发布第一篇。</p>
 
@@ -79,13 +79,21 @@ useHead({ title: '文章档案' })
   line-height: 2;
 }
 
-.hint code {
-  padding: 2px 7px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--field);
-  color: var(--code-fg);
-  font-family: var(--mono);
-  font-size: 12.5px;
+.retry {
+  margin-top: 14px;
+  padding: 7px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>
