@@ -15,7 +15,7 @@ function goSearch() {
     <header class="site-header">
       <div class="header-inner">
         <NuxtLink to="/" class="brand">
-          Blog<span class="brand-dot">.</span>
+          贾晓宸<span class="brand-dot">.</span>
         </NuxtLink>
         <nav>
           <NuxtLink to="/">主页</NuxtLink>
@@ -48,7 +48,7 @@ function goSearch() {
 
     <footer class="site-footer">
       <div class="footer-inner">
-        © {{ new Date().getFullYear() }} · Nuxt 3 + Gin + PostgreSQL
+        © {{ new Date().getFullYear() }} 贾晓宸 · Nuxt 3 + Gin + PostgreSQL
       </div>
     </footer>
   </div>

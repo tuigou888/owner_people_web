@@ -22,7 +22,7 @@ const latest = computed(() => o.value?.latest ?? [])
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }) : '--'
 
-useHead({ title: 'AI 工程与安全研究' })
+useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 </script>
 
 <template>

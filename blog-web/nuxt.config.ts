@@ -19,7 +19,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      titleTemplate: '%s · 技术博客',
+      titleTemplate: '%s · 贾晓宸的技术博客',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],

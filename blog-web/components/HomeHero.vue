@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const termLines = [
-  { prompt: 'whoami', out: 'AI 工程 / 安全研究' },
+  { prompt: 'whoami', out: '贾晓宸 · AI 工程 / 安全研究' },
   { prompt: 'cat focus.md', out: 'LLM 应用工程 · 攻击面分析 · 量化策略' },
   { prompt: 'ls stack/', out: 'go  vue  python  postgres  redis  meilisearch' },
   { prompt: 'uptime', out: '持续构建中 — 研究与工程并线推进' },
