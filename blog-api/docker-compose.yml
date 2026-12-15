@@ -134,6 +134,8 @@ services:
       args:
         # 前端打包时固化的 API 地址，生产填 API 域名
         VITE_API_BASE: ${PUBLIC_API_BASE:-http://localhost:8080}
+        # 管理端部署路径：与读者端共用域名时填 /admin/（需重新构建）
+        VITE_BASE: ${ADMIN_BASE_PATH:-/}
     ports:
       - "127.0.0.1:8090:80"
     depends_on:

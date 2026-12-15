@@ -112,13 +112,13 @@ GET    /api/v1/admin/stats/overview     统计看板
 
 ### 架构
 
-容器只监听本机，公网流量全部由宝塔 Nginx 反代进入：
+容器只监听本机，公网流量全部由宝塔 Nginx 按路径反代进入（单域名部署）：
 
 ```
-公网 443 ──▶ 宝塔 Nginx ──┬──▶ 127.0.0.1:3080  读者端（blog-web）
-                          ├──▶ 127.0.0.1:8090  管理端（blog-admin）
-                          ├──▶ 127.0.0.1:8080  API（blog-api）
-                          └──▶ 127.0.0.1:9002  MinIO 图片
+公网 443 ──▶ 宝塔 Nginx ──┬── /          ▶ 127.0.0.1:3080  读者端（blog-web）
+                          ├── /api/      ▶ 127.0.0.1:8080  API（blog-api）
+                          ├── /admin/    ▶ 127.0.0.1:8090  管理端（blog-admin）
+                          └── /blog/     ▶ 127.0.0.1:9002  MinIO 图片
 ```
 
 数据库、Redis、Meilisearch 均不对外暴露任何端口。
@@ -139,8 +139,9 @@ $EDITOR .env
 再追加对外地址（换成自己的域名）：
 
 ```dotenv
-PUBLIC_API_BASE=https://api.example.com
-MINIO_PUBLIC_BASE_URL=https://img.example.com
+PUBLIC_API_BASE=https://blog.example.com
+MINIO_PUBLIC_BASE_URL=https://blog.example.com
+ADMIN_BASE_PATH=/admin/
 ```
 
 ### 2. 启动
@@ -153,16 +154,16 @@ curl http://127.0.0.1:8080/healthz
 
 ### 3. 宝塔建站与反代
 
-宝塔「网站」新建 4 个站点，每个都申请 Let's Encrypt 证书并设置「反向代理」：
+宝塔「网站」新建 1 个站点 `blog.example.com`，申请 Let's Encrypt 证书并开启强制 HTTPS，然后在站点配置文件里按路径反代：
 
-| 域名 | 反代目标 |
-|---|---|
-| `blog.example.com` | `http://127.0.0.1:3080` |
-| `admin.example.com` | `http://127.0.0.1:8090` |
-| `api.example.com` | `http://127.0.0.1:8080` |
-| `img.example.com` | `http://127.0.0.1:9002` |
+| 路径 | 反代目标 | 备注 |
+|---|---|---|
+| `/` | `http://127.0.0.1:3080` | 读者端 |
+| `/api/` | `http://127.0.0.1:8080` | API |
+| `/admin/` | `http://127.0.0.1:8090/` | 末尾斜杠去掉前缀 |
+| `/blog/` | `http://127.0.0.1:9002` | 末尾不加斜杠，路径原样透传 |
 
-反代时需保留 Host 头（宝塔默认开启），否则 MinIO 的签名校验会失败。
+各 location 都要 `proxy_set_header Host $host;`，`/blog/` 还需要 `client_max_body_size 50m;`，否则 MinIO 签名校验会失败或图片传不上去。完整片段见 [部署文档.md](部署文档.md) 第 7 章。
 
 ### 4. 防火墙
 

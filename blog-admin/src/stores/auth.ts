@@ -12,7 +12,7 @@ export const useAuthStore = defineStore('auth', {
     logout() {
       this.token = ''
       localStorage.removeItem('token')
-      window.location.href = '/login'
+      window.location.href = `${import.meta.env.BASE_URL}login`
     },
   },
 })
