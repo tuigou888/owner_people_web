@@ -101,8 +101,8 @@ const termLines = [
 .hero {
   position: relative;
   overflow: hidden;
-  background: #05060a;
-  color: #eef1f6;
+  background: var(--bg);
+  color: var(--fg);
   padding: 96px 0 120px;
   isolation: isolate;
 }
@@ -127,7 +127,7 @@ const termLines = [
   height: 620px;
   left: -12%;
   top: -22%;
-  background: radial-gradient(circle, rgba(198, 242, 78, 0.42), transparent 62%);
+  background: radial-gradient(circle, var(--blob-a), transparent 62%);
   animation: drift-a 26s ease-in-out infinite alternate;
 }
 
@@ -136,7 +136,7 @@ const termLines = [
   height: 560px;
   right: -10%;
   bottom: -24%;
-  background: radial-gradient(circle, rgba(79, 240, 208, 0.34), transparent 64%);
+  background: radial-gradient(circle, var(--blob-b), transparent 64%);
   animation: drift-b 34s ease-in-out infinite alternate;
 }
 
@@ -144,8 +144,8 @@ const termLines = [
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 42%, #000 30%, transparent 78%);
 }
@@ -153,7 +153,7 @@ const termLines = [
 .vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 30%, transparent 40%, rgba(5, 6, 10, 0.92) 100%);
+  background: radial-gradient(ellipse at 50% 30%, transparent 40%, var(--vignette) 100%);
 }
 
 /* ---------- 内容 ---------- */
@@ -176,7 +176,7 @@ const termLines = [
   font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
   font-size: 11.5px;
   letter-spacing: 0.2em;
-  color: #8b93a5;
+  color: var(--muted);
   margin: 0 0 22px;
   animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--d);
@@ -186,7 +186,7 @@ const termLines = [
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c6f24e;
+  background: var(--accent);
   box-shadow: 0 0 0 0 rgba(198, 242, 78, 0.55);
   animation: pulse 2.1s ease-out infinite;
 }
@@ -206,20 +206,20 @@ const termLines = [
 }
 
 .l1 {
-  color: #f4f6fa;
+  color: var(--fg-strong);
 }
 
 .l2 {
   color: transparent;
-  -webkit-text-stroke: 1.4px rgba(198, 242, 78, 0.85);
-  text-stroke: 1.4px rgba(198, 242, 78, 0.85);
+  -webkit-text-stroke: 1.4px var(--heading-stroke);
+  text-stroke: 1.4px var(--heading-stroke);
 }
 
 .lede {
   max-width: 46ch;
   font-size: 16px;
   line-height: 1.85;
-  color: #9aa2b4;
+  color: var(--fg-dim);
   margin: 0 0 34px;
   animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--d);
@@ -252,8 +252,8 @@ const termLines = [
 }
 
 .btn.solid {
-  background: #c6f24e;
-  color: #0a0d05;
+  background: var(--accent);
+  color: var(--accent-ink);
   box-shadow: 0 10px 30px -10px rgba(198, 242, 78, 0.7);
 }
 
@@ -270,9 +270,9 @@ const termLines = [
 }
 
 .btn.line {
-  color: #e6ebf3;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--ghost-fg);
+  border: 1px solid var(--ghost-border);
+  background: var(--ghost-bg);
 }
 
 .btn.line:hover {
@@ -286,7 +286,7 @@ const termLines = [
   gap: 40px;
   margin: 0;
   padding-top: 26px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
   animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--d);
 }
@@ -295,29 +295,29 @@ const termLines = [
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 10.5px;
   letter-spacing: 0.16em;
-  color: #6d7484;
+  color: var(--faint);
   margin-bottom: 6px;
 }
 
 .facts dd {
   margin: 0;
   font-size: 14px;
-  color: #d3d9e4;
+  color: var(--fg-dim);
 }
 
 .facts .live {
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 /* ---------- 终端卡 ---------- */
 .terminal {
   position: relative;
   z-index: 3;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
   border-radius: 14px;
-  background: rgba(9, 11, 16, 0.78);
+  background: var(--glass-bg);
   backdrop-filter: blur(14px);
-  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: var(--shadow-strong), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   overflow: hidden;
   animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--d);
@@ -328,8 +328,8 @@ const termLines = [
   align-items: center;
   gap: 7px;
   padding: 12px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--border);
+  background: var(--glass-bar);
 }
 
 .term-bar i {
@@ -355,7 +355,7 @@ const termLines = [
   margin-left: auto;
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11px;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .term-body {
@@ -374,17 +374,17 @@ const termLines = [
 }
 
 .term-line .prompt {
-  color: #c6f24e;
+  color: var(--accent);
   margin-right: 8px;
 }
 
 .term-line .cmd {
-  color: #e6ebf3;
+  color: var(--fg);
 }
 
 .term-line .out {
   display: block;
-  color: #7f879a;
+  color: var(--terminal-out);
   padding-left: 18px;
   border-left: 1px solid rgba(198, 242, 78, 0.25);
   margin-top: 4px;
@@ -394,7 +394,7 @@ const termLines = [
   display: inline-block;
   width: 7px;
   height: 14px;
-  background: #c6f24e;
+  background: var(--accent);
   vertical-align: -2px;
   animation: blink 1.1s steps(2, start) infinite;
 }
@@ -462,13 +462,13 @@ const termLines = [
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 10px;
   letter-spacing: 0.24em;
-  color: #5f6675;
+  color: var(--faint);
 }
 
 .scroll-hint span {
   width: 1px;
   height: 32px;
-  background: linear-gradient(to bottom, transparent, #c6f24e);
+  background: linear-gradient(to bottom, transparent, var(--accent));
   animation: slide 2.2s ease-in-out infinite;
 }
 

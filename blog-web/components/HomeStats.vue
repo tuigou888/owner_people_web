@@ -59,10 +59,10 @@ function run() {
 
 <style scoped>
 .stats {
-  background: #080a0f;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: #eef1f6;
+  background: var(--bg-soft);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
 }
 
 .stats-inner {
@@ -86,7 +86,7 @@ function run() {
   top: 6px;
   bottom: 6px;
   width: 1px;
-  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.14), transparent);
+  background: linear-gradient(to bottom, transparent, var(--border-strong), transparent);
 }
 
 .stat:first-child {
@@ -105,20 +105,20 @@ function run() {
   font-size: clamp(30px, 4vw, 46px);
   font-weight: 700;
   letter-spacing: -0.04em;
-  color: #c6f24e;
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
 .unit {
   font-size: 12px;
-  color: #6d7484;
+  color: var(--faint);
   letter-spacing: 0.1em;
 }
 
 .label {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #8b93a5;
+  color: var(--muted);
   letter-spacing: 0.04em;
 }
 
@@ -138,7 +138,7 @@ function run() {
   }
 
   .stat + .stat {
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--border);
     padding-top: 24px;
   }
 }

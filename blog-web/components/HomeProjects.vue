@@ -72,10 +72,10 @@ const projects = [
 
 <style scoped>
 .projects {
-  background: #0a0c12;
-  color: #eef1f6;
+  background: var(--bg-elev);
+  color: var(--fg);
   padding: 104px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--border);
 }
 
 .wrap {
@@ -97,11 +97,11 @@ const projects = [
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11px;
   letter-spacing: 0.22em;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .sec-label span {
-  color: #4ff0d0;
+  color: var(--aqua);
 }
 
 .sec-title {
@@ -113,7 +113,7 @@ const projects = [
 
 .sec-desc {
   margin: 0;
-  color: #8b93a5;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.8;
 }
@@ -129,9 +129,9 @@ const projects = [
   display: flex;
   flex-direction: column;
   padding: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.022);
+  background: var(--card-grad);
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s;
 }
@@ -173,7 +173,7 @@ const projects = [
 .idx {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
-  color: #4d5361;
+  color: var(--faint);
   letter-spacing: 0.12em;
 }
 
@@ -188,9 +188,9 @@ const projects = [
 .tags li {
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--chip-bg);
   font-size: 10.5px;
-  color: #98a0b1;
+  color: var(--muted);
 }
 
 .card h3 {
@@ -205,12 +205,12 @@ const projects = [
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11.5px;
   letter-spacing: 0.04em;
-  color: #4ff0d0;
+  color: var(--aqua);
 }
 
 .desc {
   margin: 0;
-  color: #8b93a5;
+  color: var(--muted);
   font-size: 13.5px;
   line-height: 1.85;
 }

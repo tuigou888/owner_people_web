@@ -17,6 +17,14 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],
+      // 首帧前应用用户上次选择的主题，避免浅色用户看到深色闪一下
+      script: [
+        {
+          innerHTML:
+            "(function(){try{if(localStorage.getItem('blog-theme')==='light'){document.documentElement.dataset.theme='light'}}catch(e){}})()",
+          tagPosition: 'head',
+        },
+      ],
     },
   },
 })

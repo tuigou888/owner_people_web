@@ -31,7 +31,13 @@ useHead({ title: '文章档案' })
       按发布时间倒序 · 第 {{ page }} / {{ totalPages }} 页
     </p>
 
-    <p v-if="error" class="empty">API 暂不可用：{{ error.message }}</p>
+    <div v-if="error" class="empty">
+      <p>API 暂不可用，页面拿不到文章列表。</p>
+      <p class="hint">
+        先启动依赖与后端：<code>cd blog-api &amp;&amp; make infra</code>，另开终端
+        <code>go run ./cmd/server</code>，然后刷新本页。
+      </p>
+    </div>
     <p v-else-if="!posts.length" class="empty">还没有文章，先到管理端发布第一篇。</p>
 
     <PostCard v-for="p in posts" :key="p.id" :post="p" />
@@ -64,5 +70,22 @@ useHead({ title: '文章档案' })
 }
 .archive-meta strong {
   color: var(--accent);
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--faint);
+  line-height: 2;
+}
+
+.hint code {
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--code-fg);
+  font-family: var(--mono);
+  font-size: 12.5px;
 }
 </style>

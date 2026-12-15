@@ -22,11 +22,7 @@ const latest = computed(() => o.value?.latest ?? [])
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }) : '--'
 
-useHead({
-  title: '贾晓宸 · AI 工程与安全研究',
-  // 主页整页深色，连根元素一起改，避免过滚动时露出系统亮色底
-  htmlAttrs: { class: 'home-root' },
-})
+useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 </script>
 
 <template>
@@ -81,7 +77,7 @@ useHead({
 
 <style scoped>
 .home {
-  background: #05060a;
+  background: var(--bg);
 }
 
 /* 共享的区块头 */
@@ -105,11 +101,11 @@ useHead({
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11px;
   letter-spacing: 0.22em;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .sec-label span {
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 .sec-title {
@@ -117,7 +113,7 @@ useHead({
   font-size: clamp(26px, 3.4vw, 40px);
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #eef1f6;
+  color: var(--fg);
 }
 
 .more {
@@ -126,24 +122,24 @@ useHead({
   bottom: 6px;
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
-  color: #8b93a5;
+  color: var(--muted);
   text-decoration: none;
 }
 
 .more:hover {
-  color: #c6f24e;
+  color: var(--accent);
   text-decoration: none;
 }
 
 /* 文章流 */
 .feed {
-  background: #05060a;
+  background: var(--bg);
   padding: 96px 0 104px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--border);
 }
 
 .empty {
-  color: #6d7484;
+  color: var(--faint);
   font-size: 14px;
 }
 
@@ -151,7 +147,7 @@ useHead({
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--border);
 }
 
 .row {
@@ -160,7 +156,7 @@ useHead({
   align-items: center;
   gap: 18px;
   padding: 20px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid var(--border);
   text-decoration: none;
   transition: background 0.3s, padding 0.3s;
 }
@@ -175,29 +171,29 @@ useHead({
 .date {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
-  color: #4d5361;
+  color: var(--faint);
 }
 
 .ttl {
   font-size: 16px;
-  color: #dfe4ec;
+  color: var(--fg);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .row:hover .ttl {
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 .views {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11.5px;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .go {
-  color: #4d5361;
+  color: var(--faint);
   opacity: 0;
   transform: translateX(-6px);
   transition: opacity 0.3s, transform 0.3s;
@@ -206,7 +202,7 @@ useHead({
 .row:hover .go {
   opacity: 1;
   transform: none;
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 /* 收尾 */
@@ -215,8 +211,8 @@ useHead({
   padding: 112px 0 128px;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(198, 242, 78, 0.1), transparent 62%),
-    #080a0f;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+    var(--bg-soft);
+  border-top: 1px solid var(--border);
   text-align: center;
   overflow: hidden;
 }
@@ -226,7 +222,7 @@ useHead({
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11px;
   letter-spacing: 0.3em;
-  color: #4ff0d0;
+  color: var(--aqua);
 }
 
 .closing h2 {
@@ -234,12 +230,12 @@ useHead({
   font-size: clamp(28px, 4vw, 46px);
   font-weight: 800;
   letter-spacing: -0.035em;
-  color: #eef1f6;
+  color: var(--fg);
 }
 
 .sub {
   margin: 0 0 36px;
-  color: #8b93a5;
+  color: var(--muted);
   font-size: 15px;
 }
 
@@ -267,15 +263,15 @@ useHead({
 }
 
 .btn.solid {
-  background: #c6f24e;
+  background: var(--accent);
   color: #0a0d05;
   box-shadow: 0 10px 30px -10px rgba(198, 242, 78, 0.7);
 }
 
 .btn.line {
-  color: #e6ebf3;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--ghost-fg);
+  border: 1px solid var(--ghost-border);
+  background: var(--ghost-bg);
 }
 
 .btn.line:hover {

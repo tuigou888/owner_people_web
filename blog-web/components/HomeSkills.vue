@@ -66,8 +66,8 @@ function track(e: MouseEvent) {
 
 <style scoped>
 .skills {
-  background: #05060a;
-  color: #eef1f6;
+  background: var(--bg);
+  color: var(--fg);
   padding: 104px 0;
 }
 
@@ -90,11 +90,11 @@ function track(e: MouseEvent) {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11px;
   letter-spacing: 0.22em;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .sec-label span {
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 .sec-title {
@@ -106,7 +106,7 @@ function track(e: MouseEvent) {
 
 .sec-desc {
   margin: 0;
-  color: #8b93a5;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.8;
 }
@@ -120,10 +120,9 @@ function track(e: MouseEvent) {
 .card {
   position: relative;
   padding: 30px 30px 26px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+  background: var(--card-grad);
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.4s;
 }
@@ -151,13 +150,13 @@ function track(e: MouseEvent) {
 .idx {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
-  color: #4d5361;
+  color: var(--faint);
   letter-spacing: 0.12em;
   transition: color 0.3s;
 }
 
 .card:hover .idx {
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 .card h3 {
@@ -169,7 +168,7 @@ function track(e: MouseEvent) {
 
 .desc {
   margin: 0 0 20px;
-  color: #8b93a5;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.85;
 }
@@ -185,11 +184,11 @@ function track(e: MouseEvent) {
 
 .tags li {
   padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 11px;
-  color: #98a0b1;
+  color: var(--muted);
 }
 
 @media (max-width: 820px) {

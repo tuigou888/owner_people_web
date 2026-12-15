@@ -26,19 +26,38 @@ interface Particle {
   phase: number
 }
 
-// ---- 预生成的调色板（alpha 分档，索引即亮度档）----
+// ---- 调色板：从 CSS 变量读取，主题切换时原地刷新（数组引用不变）----
 const ALPHA_LEVELS = 8
 
-function palette(rgb: string): string[] {
-  const out: string[] = []
-  for (let i = 0; i <= ALPHA_LEVELS; i++) {
-    out.push(`rgba(${rgb},${(i / ALPHA_LEVELS).toFixed(3)})`)
-  }
-  return out
+const ACID: string[] = new Array(ALPHA_LEVELS + 1).fill('')
+const AQUA: string[] = new Array(ALPHA_LEVELS + 1).fill('')
+
+function hexToRgb(hex: string): string {
+  const raw = hex.trim().replace('#', '')
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : raw
+  const r = parseInt(full.slice(0, 2), 16) || 198
+  const g = parseInt(full.slice(2, 4), 16) || 242
+  const b = parseInt(full.slice(4, 6), 16) || 78
+  return `${r},${g},${b}`
 }
 
-const ACID = palette('198,242,78')
-const AQUA = palette('79,240,208')
+function refreshPalette(): { acid: string; aqua: string } {
+  const cs = getComputedStyle(document.documentElement)
+  const acid = hexToRgb(cs.getPropertyValue('--accent') || '#c6f24e')
+  const aqua = hexToRgb(cs.getPropertyValue('--aqua') || '#4ff0d0')
+  for (let i = 0; i <= ALPHA_LEVELS; i++) {
+    const a = (i / ALPHA_LEVELS).toFixed(3)
+    ACID[i] = `rgba(${acid},${a})`
+    AQUA[i] = `rgba(${aqua},${a})`
+  }
+  return { acid, aqua }
+}
 const BUCKET_COUNT = 2 * (ALPHA_LEVELS + 1)
 
 let raf = 0
@@ -49,6 +68,7 @@ let hostEl: HTMLElement | null = null
 let handleVisibility: (() => void) | null = null
 let handleMove: ((e: PointerEvent) => void) | null = null
 let handleLeave: (() => void) | null = null
+let cleanupTheme: (() => void) | null = null
 
 // client-only 组件首帧可能拿不到模板 ref，初始化写成可重入函数
 const engine = (): boolean => {
@@ -79,21 +99,24 @@ const engine = (): boolean => {
   const linkBuckets: number[][] = Array.from({ length: BUCKET_COUNT }, () => [])
   const dotBuckets: number[][] = Array.from({ length: BUCKET_COUNT }, () => [])
 
-  // 离屏柔光精灵：一次生成，之后仅 drawImage
+  // 离屏柔光精灵：颜色随主题变化，一次生成、之后仅 drawImage
   const glow = document.createElement('canvas')
   glow.width = glow.height = 128
-  {
+  let themeRGB = refreshPalette()
+
+  const buildGlow = () => {
     const gctx = glow.getContext('2d')
-    if (gctx) {
-      const g = gctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-      g.addColorStop(0, 'rgba(198,242,78,0.16)')
-      g.addColorStop(1, 'rgba(198,242,78,0)')
-      gctx.fillStyle = g
-      gctx.beginPath()
-      gctx.arc(64, 64, 64, 0, Math.PI * 2)
-      gctx.fill()
-    }
+    if (!gctx) return
+    gctx.clearRect(0, 0, 128, 128)
+    const g = gctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, `rgba(${themeRGB.acid},0.16)`)
+    g.addColorStop(1, `rgba(${themeRGB.acid},0)`)
+    gctx.fillStyle = g
+    gctx.beginPath()
+    gctx.arc(64, 64, 64, 0, Math.PI * 2)
+    gctx.fill()
   }
+  buildGlow()
 
   const build = () => {
     const count = Math.max(24, Math.min(110, Math.round((w * h) / density)))
@@ -358,6 +381,18 @@ const engine = (): boolean => {
   }
   document.addEventListener('visibilitychange', handleVisibility)
 
+  // 主题切换后重取配色并重绘一帧，浅色主题下粒子才不会"消失"
+  const themeObserver = new MutationObserver(() => {
+    themeRGB = refreshPalette()
+    buildGlow()
+    render(performance.now())
+  })
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  })
+  cleanupTheme = () => themeObserver.disconnect()
+
   return true
 }
 
@@ -379,6 +414,8 @@ onBeforeUnmount(() => {
   if (handleVisibility) document.removeEventListener('visibilitychange', handleVisibility)
   if (handleMove) window.removeEventListener('pointermove', handleMove)
   if (handleLeave && hostEl) hostEl.removeEventListener('pointerleave', handleLeave)
+  cleanupTheme?.()
+  cleanupTheme = null
   hostEl = null
 })
 </script>

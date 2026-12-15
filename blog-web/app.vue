@@ -1,9 +1,6 @@
 <script setup lang="ts">
-const route = useRoute()
 const kw = ref('')
-
-// 主页是深色全屏落地页，页头页脚需要随之切换配色
-const isHome = computed(() => route.path === '/')
+const { theme, toggle } = useTheme()
 
 function goSearch() {
   const k = kw.value.trim()
@@ -15,7 +12,7 @@ function goSearch() {
 
 <template>
   <div class="app">
-    <header class="site-header" :class="{ 'header-dark': isHome }">
+    <header class="site-header">
       <div class="header-inner">
         <NuxtLink to="/" class="brand">
           贾晓宸<span class="brand-dot">.</span>
@@ -26,13 +23,29 @@ function goSearch() {
           <form class="site-search" @submit.prevent="goSearch">
             <input v-model="kw" placeholder="搜索文章…" aria-label="搜索文章" />
           </form>
+          <button
+            type="button"
+            class="theme-toggle"
+            :aria-label="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'"
+            :title="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'"
+            @click="toggle"
+          >
+            <!-- 深色时显示太阳（点击变浅色），浅色时显示月亮 -->
+            <svg v-if="theme === 'dark'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" />
+            </svg>
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+            </svg>
+          </button>
         </nav>
       </div>
     </header>
 
     <NuxtPage />
 
-    <footer class="site-footer" :class="{ 'footer-dark': isHome }">
+    <footer class="site-footer">
       <div class="footer-inner">
         © {{ new Date().getFullYear() }} 贾晓宸 · Nuxt 3 + Gin + PostgreSQL
       </div>
