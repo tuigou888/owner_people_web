@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"path"
+	"strings"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -30,8 +31,10 @@ func New(endpoint, publicBaseURL, bucket, accessKey, secretKey string) (*Client,
 	if err != nil {
 		return nil, err
 	}
+	// 预签名 URL 的协议必须与公开地址一致：https 图片域名下用 http 签名会被浏览器
+	// 当作混合内容拦截，导致上传失败
 	sign, err := minio.New(stripScheme(publicBaseURL), &minio.Options{
-		Secure: false,
+		Secure: strings.HasPrefix(publicBaseURL, "https://"),
 		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
 	})
 	if err != nil {
