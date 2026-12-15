@@ -2,18 +2,24 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css', '~/assets/css/docs.css'],
+  // 仅服务端使用：容器内走服务名，本地默认 8080。不进入客户端运行时配置，
+  // 避免把部署地址写进页面源码；浏览器端一律用同源相对路径请求 /api。
   runtimeConfig: {
-    // 服务端渲染时的 API 地址（容器内走服务名，如 http://api:8080）
     apiBase: process.env.NUXT_API_BASE || 'http://localhost:8080',
-    public: {
-      // 浏览器端的 API 地址（默认本机 8080）
-      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8080',
+  },
+  // 本地开发时把浏览器的 /api 请求代理到后端；生产由网关同源转发
+  nitro: {
+    devProxy: {
+      '/api': {
+        target: `${process.env.NUXT_API_BASE || 'http://localhost:8080'}/api`,
+        changeOrigin: false,
+      },
     },
   },
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      titleTemplate: '%s · 贾晓宸的技术博客',
+      titleTemplate: '%s · 技术博客',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],
