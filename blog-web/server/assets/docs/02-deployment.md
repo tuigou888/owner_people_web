@@ -170,7 +170,7 @@ cd blog
 │   ├── gateway/nginx.conf  统一入口分流规则（挂载进 gateway 容器）
 │   └── scripts/backup.sh
 ├── blog-web/               读者端（Nuxt 3）
-│   └── content/docs/       文档中心内容（Markdown，随镜像一起构建）
+│   └── server/assets/docs/ 文档中心内容（Markdown，随镜像一起构建）
 ├── blog-admin/             管理端（Vue 3）
 └── README.md               仓库门面与文档入口
 ```
@@ -1209,7 +1209,7 @@ tar czf blog-move.tgz backups/ .env
 
 **Q7：文档中心的内容怎么改？**
 
-文档源文件在 `blog-web/content/docs/`，每篇顶部有 `title / description / order`
+文档源文件在 `blog-web/server/assets/docs/`，每篇顶部有 `title / description / order`
 三个字段控制标题、摘要与排序。改动后：
 
 ```bash
