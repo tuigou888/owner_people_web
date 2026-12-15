@@ -1,0 +1,24 @@
+# 本地开发用覆盖文件：只把依赖服务的端口暴露到宿主机，
+# 供 `go run ./cmd/server` 与 `npm run dev` 直连。
+# 用法：make infra（等价于下面这条命令）
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres redis meilisearch minio
+#
+# 注意：生产部署只用 docker-compose.yml，不要叠加本文件，避免数据库端口对外暴露。
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  meilisearch:
+    ports:
+      - "7700:7700"
+
+  minio:
+    ports:
+      - "9002:9000"
+      - "9001:9001"

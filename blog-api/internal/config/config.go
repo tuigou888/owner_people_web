@@ -4,6 +4,8 @@ import (
 	"errors"
 	"os"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 type Config struct {
@@ -37,6 +39,8 @@ func get(key, def string) string {
 }
 
 func Load() *Config {
+	// 本地开发直接 go run：自动加载当前目录 .env；文件不存在或已注入环境变量时忽略
+	_ = godotenv.Load()
 	ttl, err := time.ParseDuration(get("JWT_TTL", "2h"))
 	if err != nil {
 		ttl = 2 * time.Hour

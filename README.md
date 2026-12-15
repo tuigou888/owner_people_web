@@ -26,11 +26,38 @@ owner_people_web/
 
 ## 快速启动
 
+### 方式一：本地开发（推荐，前端热更新）
+
+依赖服务跑容器，前后端跑本机，改代码即时生效。
+
 ```bash
+# 0) 首次：准备密钥
 cd blog-api
 cp .env.example .env
-# 逐项填入密钥：openssl rand -hex 32
-$EDITOR .env
+$EDITOR .env            # 逐项填入，密钥用 openssl rand -hex 32 生成
+
+# 1) 只起 PostgreSQL / Redis / Meilisearch / MinIO（端口已映射到宿主机）
+make infra
+
+# 2) 后端：http://localhost:8080（自动加载 .env）
+make dev-api
+
+# 3) 读者端：http://localhost:3000（另开终端）
+cd ../blog-web && npm run dev
+
+# 4) 管理端：http://localhost:5173（另开终端）
+cd ../blog-admin && npm run dev
+```
+
+> 直接 `go run ./cmd/server` 也能启动（会自动读 `.env`），但 MinIO 地址默认指向容器名，
+> 图片上传会 503；`make dev-api` 已把它改成宿主机 `127.0.0.1:9002`。
+> 前端两端的 API 地址默认就是 `http://localhost:8080`，无需额外配置 `.env`。
+
+### 方式二：全容器部署（接近生产）
+
+```bash
+cd blog-api
+cp .env.example .env && $EDITOR .env
 docker compose up -d --build
 curl http://localhost:8080/healthz
 ```
@@ -38,15 +65,17 @@ curl http://localhost:8080/healthz
 > `.env.example` 中所有密钥均为空，缺失时 compose 会直接报错拒绝启动，不会用弱默认口令运行。
 > `.env` 已被 gitignore，不会入库。
 
-| 服务 | 地址 | 说明 |
+| 服务 | 本地开发地址 | 全容器地址 |
 |---|---|---|
-| 读者端 | http://localhost:3080 | 列表 / 详情 / 评论 / 搜索 |
-| 管理端 | http://localhost:8090 | 账号见 .env 的 ADMIN_USER / ADMIN_PASSWORD |
-| API | http://localhost:8080 | REST 接口 |
-| MinIO 控制台 | http://localhost:9001 | 图片对象存储 |
-| Meilisearch | http://localhost:7700 | 搜索索引 |
+| 读者端 | http://localhost:3000 | http://localhost:3080 |
+| 管理端 | http://localhost:5173 | http://localhost:8090 |
+| API | http://localhost:8080 | http://localhost:8080 |
+| MinIO 控制台 | http://localhost:9001 | http://localhost:9001 |
+| Meilisearch | http://localhost:7700 | http://localhost:7700 |
 
-> 宿主机的 3000 / 9000 端口若被其他服务占用，映射已分别改为 3080 / 9002。
+管理端账号见 `.env` 的 `ADMIN_USER` / `ADMIN_PASSWORD`。
+
+> 宿主机的 3000 / 9000 端口若已被其他服务占用，容器映射已分别改为 3080 / 9002。
 
 ## 接口一览
 
