@@ -31,15 +31,6 @@ func New(endpoint, publicBaseURL, bucket, accessKey, secretKey string) (*Client,
 	if err != nil {
 		return nil, err
 	}
-	// 预签名 URL 的协议必须与公开地址一致：https 图片域名下用 http 签名会被浏览器
-	// 当作混合内容拦截，导致上传失败
-	sign, err := minio.New(stripScheme(publicBaseURL), &minio.Options{
-		Secure: strings.HasPrefix(publicBaseURL, "https://"),
-		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
-	})
-	if err != nil {
-		return nil, err
-	}
 	ctx := context.Background()
 	exists, err := ops.BucketExists(ctx, bucket)
 	if err != nil {
@@ -51,6 +42,23 @@ func New(endpoint, publicBaseURL, bucket, accessKey, secretKey string) (*Client,
 		}
 	}
 	if err := ops.SetBucketPolicy(ctx, bucket, fmt.Sprintf(publicReadPolicy, bucket)); err != nil {
+		return nil, err
+	}
+
+	// 预签名只需知道公网 host，签名在本地算即可；固定 region 可避免它先向公网
+	// 域名查一次 bucket 位置（CDN 未开 HTTPS 或只允许容器内网访问时会失败）
+	region, err := ops.GetBucketLocation(ctx, bucket)
+	if err != nil || region == "" {
+		region = "us-east-1"
+	}
+	// 预签名 URL 的协议必须与公开地址一致：https 图片域名下用 http 签名会被浏览器
+	// 当作混合内容拦截，导致上传失败
+	sign, err := minio.New(stripScheme(publicBaseURL), &minio.Options{
+		Secure: strings.HasPrefix(publicBaseURL, "https://"),
+		Region: region,
+		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
+	})
+	if err != nil {
 		return nil, err
 	}
 	return &Client{ops: ops, sign: sign, bucket: bucket, publicBase: publicBaseURL}, nil
