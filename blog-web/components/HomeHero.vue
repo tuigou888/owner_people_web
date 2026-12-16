@@ -1,10 +1,266 @@
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref } from 'vue'
+
+interface HistoryLine {
+  id: number
+  cmd: string
+  out: string
+}
+
 const termLines = [
   { prompt: 'whoami', out: '贾晓宸 · AI 工程 / 安全研究' },
   { prompt: 'cat focus.md', out: 'LLM 应用工程 · 攻击面分析 · 量化策略' },
   { prompt: 'ls stack/', out: 'go  vue  python  postgres  redis  meilisearch' },
   { prompt: 'uptime', out: '持续构建中 — 研究与工程并线推进' },
 ]
+
+const commandNames = [
+  'help',
+  'whoami',
+  'cat',
+  'ls',
+  'pwd',
+  'echo',
+  'date',
+  'uptime',
+  'history',
+  'clear',
+  'stack',
+  'skills',
+  'posts',
+  'sudo',
+  'exit',
+]
+
+const completions: Record<string, string[]> = {
+  cat: ['focus.md'],
+  ls: ['stack/', 'focus.md'],
+}
+
+let lineId = 0
+
+const commandHistory = ref<string[]>(termLines.map((l) => l.prompt))
+const historyCursor = ref(commandHistory.value.length)
+const historyLines = ref<HistoryLine[]>([])
+const inputValue = ref('')
+const typing = ref(false)
+const inputEl = ref<HTMLInputElement | null>(null)
+const bodyEl = ref<HTMLElement | null>(null)
+let typingTimer: ReturnType<typeof setTimeout> | undefined
+
+function runCommand(line: string): string {
+  const [cmd, ...args] = line.split(/\s+/)
+
+  switch (cmd) {
+    case 'help':
+      return [
+        '可用命令: help  whoami  cat  ls  pwd  echo  date  uptime  history  clear',
+        'Tab 补全命令或参数 · ↑/↓ 浏览历史 · Ctrl+L 清屏',
+      ].join('\n')
+    case 'whoami':
+      return '贾晓宸 · AI 工程 / 安全研究'
+    case 'cat': {
+      if (!args[0]) return 'cat: 缺少文件名 (试试 cat focus.md)'
+      if (args[0] === 'focus.md') return 'LLM 应用工程 · 攻击面分析 · 量化策略'
+      return `cat: ${args[0]}: No such file or directory`
+    }
+    case 'ls': {
+      if (!args[0]) return 'focus.md  stack/'
+      if (args[0] === 'stack' || args[0] === 'stack/') {
+        return 'go  vue  python  postgres  redis  meilisearch'
+      }
+      return `ls: ${args[0]}: No such file or directory`
+    }
+    case 'pwd':
+      return '/home/guest'
+    case 'echo':
+      return args.join(' ')
+    case 'date':
+      return new Date().toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' })
+    case 'uptime':
+      return '持续构建中 — 研究与工程并线推进'
+    case 'history':
+      return commandHistory.value
+        .map((c, i) => `${String(i + 1).padStart(3, ' ')}  ${c}`)
+        .join('\n')
+    case 'stack':
+    case 'skills':
+      return 'Go · Vue · Python · PostgreSQL · Redis · Meilisearch'
+    case 'posts':
+      return '文章档案: /posts · 内容检索: /search'
+    case 'sudo':
+      return 'sudo: 此终端不授予额外权限'
+    case 'exit':
+      return '会话保持中 — 欢迎继续探索'
+    default:
+      return `${cmd}: command not found (输入 help 查看可用命令)`
+  }
+}
+
+function setInput(value: string) {
+  inputValue.value = value
+  if (inputEl.value) {
+    inputEl.value.value = value
+    inputEl.value.setSelectionRange(value.length, value.length)
+  }
+}
+
+function markTyping() {
+  typing.value = true
+  clearTimeout(typingTimer)
+  typingTimer = setTimeout(() => {
+    typing.value = false
+  }, 450)
+}
+
+function focusInput() {
+  inputEl.value?.focus({ preventScroll: true })
+}
+
+async function scrollToBottom() {
+  await nextTick()
+  const el = bodyEl.value
+  if (el) el.scrollTop = el.scrollHeight
+}
+
+function submit() {
+  const line = inputValue.value.trim()
+  setInput('')
+
+  if (!line) {
+    historyCursor.value = commandHistory.value.length
+    return
+  }
+
+  if (commandHistory.value[commandHistory.value.length - 1] !== line) {
+    commandHistory.value.push(line)
+  }
+  historyCursor.value = commandHistory.value.length
+
+  if (line === 'clear') {
+    historyLines.value = []
+    scrollToBottom()
+    return
+  }
+
+  historyLines.value.push({
+    id: ++lineId,
+    cmd: line,
+    out: runCommand(line),
+  })
+  scrollToBottom()
+}
+
+function navigateHistory(dir: -1 | 1) {
+  const list = commandHistory.value
+  if (!list.length) return
+
+  if (dir === -1) {
+    if (historyCursor.value > 0) historyCursor.value -= 1
+  } else if (historyCursor.value < list.length) {
+    historyCursor.value += 1
+  }
+
+  const next = historyCursor.value >= list.length ? '' : list[historyCursor.value]
+  setInput(next)
+  markTyping()
+}
+
+function complete() {
+  const raw = inputValue.value
+  const trailingSpace = /\s$/.test(raw)
+  const tokens = raw.trim().split(/\s+/).filter(Boolean)
+  const hasSpace = /\s/.test(raw)
+
+  let candidates: string[] = []
+  let prefix = ''
+  let before = ''
+
+  if (!hasSpace) {
+    prefix = raw
+    candidates = commandNames.filter((c) => c.startsWith(prefix))
+  } else {
+    const cmd = tokens[0]
+    prefix = trailingSpace ? '' : (tokens[tokens.length - 1] ?? '')
+    candidates = (completions[cmd] ?? []).filter((c) => c.startsWith(prefix))
+    before = trailingSpace ? raw : raw.slice(0, raw.length - prefix.length)
+  }
+
+  if (!candidates.length) return
+
+  if (candidates.length === 1) {
+    setInput(hasSpace ? `${before}${candidates[0]} ` : `${candidates[0]} `)
+    return
+  }
+
+  let common = candidates[0]
+  for (const c of candidates.slice(1)) {
+    while (!c.startsWith(common)) common = common.slice(0, -1)
+  }
+
+  if (common.length > prefix.length) {
+    setInput(hasSpace ? `${before}${common}` : common)
+  }
+}
+
+function onInput(e: Event) {
+  inputValue.value = (e.target as HTMLInputElement).value
+  historyCursor.value = commandHistory.value.length
+  markTyping()
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.isComposing) return
+
+  switch (e.key) {
+    case 'Enter':
+      e.preventDefault()
+      submit()
+      break
+    case 'ArrowUp':
+      e.preventDefault()
+      navigateHistory(-1)
+      break
+    case 'ArrowDown':
+      e.preventDefault()
+      navigateHistory(1)
+      break
+    case 'Tab':
+      e.preventDefault()
+      complete()
+      break
+    case 'Escape':
+      inputEl.value?.blur()
+      break
+    case 'c':
+    case 'C':
+      if (e.ctrlKey) {
+        e.preventDefault()
+        setInput('')
+        typing.value = false
+      }
+      break
+    case 'l':
+    case 'L':
+      if (e.ctrlKey) {
+        e.preventDefault()
+        historyLines.value = []
+        scrollToBottom()
+      }
+      break
+    case 'u':
+    case 'U':
+      if (e.ctrlKey) {
+        e.preventDefault()
+        setInput('')
+      }
+      break
+  }
+}
+
+onBeforeUnmount(() => {
+  clearTimeout(typingTimer)
+})
 </script>
 
 <template>
@@ -55,7 +311,7 @@ const termLines = [
           <i /><i /><i />
           <span>whoami — bash</span>
         </div>
-        <div class="term-body">
+        <div ref="bodyEl" class="term-body" @click="focusInput">
           <p
             v-for="(l, i) in termLines"
             :key="l.prompt"
@@ -66,9 +322,33 @@ const termLines = [
             <span class="cmd">{{ l.prompt }}</span>
             <span class="out">{{ l.out }}</span>
           </p>
+          <p
+            v-for="l in historyLines"
+            :key="l.id"
+            class="term-line"
+            :style="{ '--d': '0ms' }"
+          >
+            <span class="prompt">$</span>
+            <span class="cmd">{{ l.cmd }}</span>
+            <span class="out">{{ l.out }}</span>
+          </p>
           <p class="term-line live-line" :style="{ '--d': '900ms' }">
             <span class="prompt">$</span>
-            <span class="caret" />
+            <span v-if="inputValue" class="cmd">{{ inputValue }}</span>
+            <span class="caret" :class="{ typing }" />
+            <input
+              ref="inputEl"
+              class="term-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              aria-label="终端命令输入"
+              :value="inputValue"
+              @input="onInput"
+              @keydown="onKeydown"
+            />
           </p>
         </div>
       </aside>
@@ -263,8 +543,14 @@ const termLines = [
   backdrop-filter: blur(14px);
   box-shadow: var(--shadow-strong), inset 0 1px 0 var(--glass-highlight);
   overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s;
   animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--d);
+}
+
+.terminal:focus-within {
+  border-color: var(--accent-a60);
+  box-shadow: var(--shadow-strong), 0 0 28px -8px var(--accent-a55), inset 0 1px 0 var(--glass-highlight);
 }
 
 .term-bar {
@@ -303,10 +589,24 @@ const termLines = [
 }
 
 .term-body {
+  position: relative;
   padding: 20px 20px 26px;
   font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
   font-size: 12.5px;
   line-height: 1.9;
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-a25) transparent;
+}
+
+.term-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.term-body::-webkit-scrollbar-thumb {
+  background: var(--accent-a25);
+  border-radius: 3px;
 }
 
 .term-line {
@@ -332,6 +632,7 @@ const termLines = [
   padding-left: 18px;
   border-left: 1px solid var(--accent-a25);
   margin-top: 4px;
+  white-space: pre-wrap;
 }
 
 .caret {
@@ -339,8 +640,32 @@ const termLines = [
   width: 7px;
   height: 14px;
   background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-a55);
   vertical-align: -2px;
   animation: blink 1.1s steps(2, start) infinite;
+}
+
+.caret.typing {
+  animation: none;
+  opacity: 1;
+  box-shadow: 0 0 14px var(--accent);
+}
+
+.live-line .cmd {
+  text-shadow: 0 0 10px var(--accent-a25);
+}
+
+.term-input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---------- 装饰轨道 ---------- */
@@ -506,12 +831,9 @@ const termLines = [
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *,
-  .hero *::before,
-  .hero *::after {
+  .orb,
+  .scroll-hint span {
     animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 }
 </style>
