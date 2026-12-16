@@ -38,7 +38,7 @@ function track(e: MouseEvent) {
   <section class="skills">
     <div class="wrap">
       <header class="sec-head">
-        <p class="sec-label"><span>02</span> CAPABILITY</p>
+        <p class="sec-label"><span>▮</span> <span class="no">02</span> CAPABILITY</p>
         <h2 class="sec-title">四条能力线</h2>
         <p class="sec-desc">不是罗列技能点，而是我正在持续投入、并能交付产出的方向。</p>
       </header>
@@ -94,6 +94,10 @@ function track(e: MouseEvent) {
 }
 
 .sec-label span {
+  color: var(--pink);
+}
+
+.sec-label .no {
   color: var(--accent);
 }
 
@@ -117,11 +121,20 @@ function track(e: MouseEvent) {
   gap: 18px;
 }
 
+/* 切角霓虹面板（参考 NEON://GHOST post 卡片） */
 .card {
   position: relative;
   padding: 30px 30px 26px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut)),
+    calc(100% - var(--corner-cut)) 100%,
+    0 100%,
+    0 var(--corner-cut)
+  );
   background: var(--card-grad);
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.4s;
@@ -138,9 +151,11 @@ function track(e: MouseEvent) {
 }
 
 .card:hover {
-  transform: translateY(-5px);
+  transform: translateX(4px);
   border-color: var(--accent-a32);
-  box-shadow: 0 24px 60px -28px var(--accent-a45);
+  box-shadow:
+    0 0 24px var(--accent-a16),
+    inset 0 0 24px var(--accent-a04);
 }
 
 .card:hover::after {
@@ -148,9 +163,9 @@ function track(e: MouseEvent) {
 }
 
 .idx {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 12px;
-  color: var(--faint);
+  color: var(--pink);
   letter-spacing: 0.12em;
   transition: color 0.3s;
 }
@@ -184,11 +199,17 @@ function track(e: MouseEvent) {
 
 .tags li {
   padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid var(--accent-a16);
+  border-radius: 0;
   font-family: var(--mono);
   font-size: 11px;
-  color: var(--muted);
+  color: var(--accent);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.tags li:hover {
+  background: var(--accent-a08);
+  box-shadow: 0 0 10px var(--accent-a25);
 }
 
 @media (max-width: 820px) {

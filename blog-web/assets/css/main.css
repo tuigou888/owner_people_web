@@ -82,6 +82,11 @@
   --scroll-thumb: rgba(255, 255, 255, 0.14);
 
   --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  /* 赛博朋克改版：切角尺寸与故障层强度（浅色主题自动减弱） */
+  --corner-cut: 14px;
+  --corner-cut-sm: 10px;
+  --glitch-soft: 0.85;
 }
 
 /* 浅色「朱砂宣纸」主题：宣纸暖白底 + 朱砂红主色 + 黛青辅色，结构不变 */
@@ -163,6 +168,11 @@
   --aqua-a20: rgba(47, 107, 132, 0.2);
   --aqua-a32: rgba(47, 107, 132, 0.32);
   --scroll-thumb: rgba(46, 40, 34, 0.18);
+
+  /* 宣纸主题：切角保留（朱砂印章质感），故障层几乎隐去 */
+  --corner-cut: 12px;
+  --corner-cut-sm: 8px;
+  --glitch-soft: 0.12;
 }
 
 * {

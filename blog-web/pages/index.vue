@@ -38,9 +38,9 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
     <section class="feed">
       <div class="wrap">
         <header class="sec-head">
-          <p class="sec-label"><span>04</span> WRITING</p>
+          <p class="sec-label"><span>▮</span> <span class="no">04</span> LATEST_TRANSMISSIONS</p>
           <h2 class="sec-title">最近写了什么</h2>
-          <NuxtLink to="/posts" class="more">全部文章 →</NuxtLink>
+          <NuxtLink to="/posts" class="more">读取全部 →</NuxtLink>
         </header>
 
         <p v-if="!latest.length" class="empty">
@@ -54,7 +54,7 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
               <span class="date">{{ fmt(p.published_at) }}</span>
               <span class="ttl">{{ p.title }}</span>
               <span class="views">{{ p.views }} 阅读</span>
-              <span class="go">→</span>
+              <span class="go">读取全文 →</span>
             </NuxtLink>
           </li>
         </ul>
@@ -63,12 +63,12 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 
     <section class="closing">
       <div class="wrap">
-        <p class="kicker">NEXT</p>
+        <p class="kicker">// NEXT_TRANSMISSION</p>
         <h2>有想法，就从一篇文章开始</h2>
         <p class="sub">研究、工程与攻防过程的记录都在这里，欢迎从任意一篇读起。</p>
         <div class="cta">
-          <NuxtLink to="/posts" class="btn solid">浏览全部文章</NuxtLink>
-          <NuxtLink to="/search" class="btn line">搜索关键词</NuxtLink>
+          <NuxtLink to="/posts" class="btn solid">进入数据流</NuxtLink>
+          <NuxtLink to="/search" class="btn line">检索关键词</NuxtLink>
         </div>
       </div>
     </section>
@@ -105,6 +105,10 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 }
 
 .sec-label span {
+  color: var(--pink);
+}
+
+.sec-label .no {
   color: var(--accent);
 }
 
@@ -173,6 +177,11 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
   color: var(--faint);
 }
 
+.no {
+  color: var(--pink);
+  opacity: 0.85;
+}
+
 .ttl {
   font-size: 16px;
   color: var(--fg);
@@ -192,7 +201,10 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 }
 
 .go {
-  color: var(--faint);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
   opacity: 0;
   transform: translateX(-6px);
   transition: opacity 0.3s, transform 0.3s;
@@ -202,6 +214,7 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
   opacity: 1;
   transform: none;
   color: var(--accent);
+  text-shadow: 0 0 10px var(--accent-a50);
 }
 
 /* 收尾 */
@@ -219,7 +232,7 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11px;
   letter-spacing: 0.3em;
-  color: var(--aqua);
+  color: var(--pink);
 }
 
 .closing h2 {
@@ -247,8 +260,18 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
   display: inline-flex;
   align-items: center;
   padding: 13px 26px;
-  border-radius: 999px;
-  font-size: 14.5px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut-sm) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut-sm)),
+    calc(100% - var(--corner-cut-sm)) 100%,
+    0 100%,
+    0 var(--corner-cut-sm)
+  );
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  letter-spacing: 0.14em;
   font-weight: 600;
   text-decoration: none;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s, background 0.25s;
@@ -262,17 +285,21 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 .btn.solid {
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 10px 30px -10px var(--accent-a70);
+  box-shadow: 0 0 18px var(--accent-a50);
+}
+
+.btn.solid:hover {
+  box-shadow: 0 0 32px var(--accent-a80);
 }
 
 .btn.line {
-  color: var(--ghost-fg);
-  border: 1px solid var(--ghost-border);
+  color: var(--pink);
+  border: 1px solid var(--pink);
   background: var(--ghost-bg);
 }
 
 .btn.line:hover {
-  border-color: var(--accent-a60);
+  box-shadow: 0 0 22px rgba(255, 45, 120, 0.35);
 }
 
 @media (max-width: 820px) {

@@ -273,7 +273,7 @@ onBeforeUnmount(() => {
         </p>
 
         <h1 class="title">
-          <span class="l1" style="--d: 90ms">构建可验证的</span>
+          <span class="l1 glitch" data-text="构建可验证的" style="--d: 90ms">构建可验证的</span>
           <span class="l2" style="--d: 180ms">智能与安全系统</span>
         </h1>
 
@@ -284,23 +284,23 @@ onBeforeUnmount(() => {
 
         <div class="cta" style="--d: 400ms">
           <NuxtLink to="/posts" class="btn solid">
-            进入文章档案
+            进入数据流
             <span class="arrow">→</span>
           </NuxtLink>
-          <NuxtLink to="/search" class="btn line">检索内容</NuxtLink>
+          <NuxtLink to="/search" class="btn line">检索信号</NuxtLink>
         </div>
 
         <dl class="facts" style="--d: 500ms">
           <div>
-            <dt>方向</dt>
+            <dt>// 方向</dt>
             <dd>AI 工程 / 网络安全</dd>
           </div>
           <div>
-            <dt>栈</dt>
+            <dt>// 栈</dt>
             <dd>Go · Vue · Python</dd>
           </div>
           <div>
-            <dt>状态</dt>
+            <dt>// 状态</dt>
             <dd class="live">持续输出中</dd>
           </div>
         </dl>
@@ -309,7 +309,7 @@ onBeforeUnmount(() => {
       <aside class="terminal" style="--d: 240ms">
         <div class="term-bar">
           <i /><i /><i />
-          <span>whoami — bash</span>
+          <span>guest@nightcity:~ — bash</span>
         </div>
         <div ref="bodyEl" class="term-body" @click="focusInput">
           <p
@@ -372,6 +372,10 @@ onBeforeUnmount(() => {
 .hero {
   position: relative;
   overflow: hidden;
+  /* .orb 装饰按设计超出右缘 120px（响应式下 220px），hidden 仍会让 hero
+     成为可横向滚动的容器：focus/scroll-into-view 类事件可把它滚走，
+     导致标题被裁出视口。clip 完全禁止滚动；不支持的旧浏览器回退 hidden。 */
+  overflow: clip;
   background: transparent;
   color: var(--fg);
   padding: 96px 0 120px;
@@ -431,6 +435,58 @@ onBeforeUnmount(() => {
 
 .l1 {
   color: var(--fg-strong);
+  position: relative;
+  display: inline-block;
+}
+
+/* 故障艺术标题：青/品红残影错位，多数时间隐没，偶发撕裂。
+   强度由 --glitch-soft 控制（浅色宣纸主题自动减弱） */
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.glitch::before {
+  color: var(--aqua);
+  animation: glitch-a 3.2s infinite steps(2, jump-none);
+}
+
+.glitch::after {
+  color: var(--pink);
+  animation: glitch-b 2.7s infinite steps(2, jump-none);
+}
+
+@keyframes glitch-a {
+  0%, 91%, 100% { opacity: 0; transform: none; clip-path: none; }
+  92% { opacity: var(--glitch-soft); transform: translate(-3px, 2px); clip-path: inset(10% 0 60% 0); }
+  95% { opacity: var(--glitch-soft); transform: translate(2px, -2px); clip-path: inset(50% 0 20% 0); }
+}
+
+@keyframes glitch-b {
+  0%, 89%, 100% { opacity: 0; transform: none; clip-path: none; }
+  90% { opacity: var(--glitch-soft); transform: translate(3px, -1px); clip-path: inset(30% 0 40% 0); }
+  94% { opacity: var(--glitch-soft); transform: translate(-2px, 2px); clip-path: inset(70% 0 5% 0); }
+}
+
+/* 品红邻位幽灵字：数据流中未解码的一行 */
+.lede {
+  position: relative;
+}
+
+.lede::after {
+  content: 'SIGNAL_DECODED: 0x2F';
+  position: absolute;
+  right: 0;
+  top: -20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--pink);
+  opacity: 0.55;
 }
 
 .l2 {
@@ -533,12 +589,20 @@ onBeforeUnmount(() => {
   color: var(--accent);
 }
 
-/* ---------- 终端卡 ---------- */
+/* ---------- 终端卡：切角霓虹面板 ---------- */
 .terminal {
   position: relative;
   z-index: 3;
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut)),
+    calc(100% - var(--corner-cut)) 100%,
+    0 100%,
+    0 var(--corner-cut)
+  );
   background: var(--glass-bg);
   backdrop-filter: blur(14px);
   box-shadow: var(--shadow-strong), inset 0 1px 0 var(--glass-highlight);
@@ -618,12 +682,13 @@ onBeforeUnmount(() => {
 }
 
 .term-line .prompt {
-  color: var(--accent);
+  color: var(--pink);
   margin-right: 8px;
 }
 
 .term-line .cmd {
   color: var(--fg);
+  text-shadow: 0 0 10px var(--accent-a25);
 }
 
 .term-line .out {
@@ -828,12 +893,22 @@ onBeforeUnmount(() => {
   .facts {
     gap: 26px;
   }
+
+  .lede::after {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .orb,
   .scroll-hint span {
     animation: none !important;
+  }
+
+  .glitch::before,
+  .glitch::after {
+    animation: none !important;
+    opacity: 0;
   }
 }
 </style>

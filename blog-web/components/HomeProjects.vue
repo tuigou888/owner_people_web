@@ -40,7 +40,7 @@ const projects = [
   <section class="projects">
     <div class="wrap">
       <header class="sec-head">
-        <p class="sec-label"><span>03</span> SELECTED WORK</p>
+        <p class="sec-label"><span>▮</span> <span class="no">03</span> SELECTED WORK</p>
         <h2 class="sec-title">在做的系统</h2>
         <p class="sec-desc">挑四个有代表性的：一个用模型做决策，一个用规则抓形态，一个解决数据呈现，一个跑通业务闭环。</p>
       </header>
@@ -101,6 +101,10 @@ const projects = [
 }
 
 .sec-label span {
+  color: var(--pink);
+}
+
+.sec-label .no {
   color: var(--aqua);
 }
 
@@ -124,16 +128,25 @@ const projects = [
   gap: 18px;
 }
 
+/* 切角霓虹面板，与能力卡同族 */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   padding: 28px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut)),
+    calc(100% - var(--corner-cut)) 100%,
+    0 100%,
+    0 var(--corner-cut)
+  );
   background: var(--card-grad);
   overflow: hidden;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.4s;
 }
 
 .card.wide {
@@ -145,8 +158,11 @@ const projects = [
 }
 
 .card:hover {
-  transform: translateY(-4px);
+  transform: translateX(4px);
   border-color: var(--aqua-a32);
+  box-shadow:
+    0 0 24px var(--aqua-a12),
+    inset 0 0 24px var(--aqua-a12);
 }
 
 .sheen {
@@ -171,9 +187,9 @@ const projects = [
 }
 
 .idx {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 12px;
-  color: var(--faint);
+  color: var(--pink);
   letter-spacing: 0.12em;
 }
 
@@ -187,8 +203,10 @@ const projects = [
 
 .tags li {
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: 0;
+  border: 1px solid var(--border);
   background: var(--chip-bg);
+  font-family: var(--mono);
   font-size: 10.5px;
   color: var(--muted);
 }
@@ -202,10 +220,15 @@ const projects = [
 
 .kicker {
   margin: 0 0 14px;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 11.5px;
   letter-spacing: 0.04em;
   color: var(--aqua);
+}
+
+.kicker::before {
+  content: '> ';
+  color: var(--pink);
 }
 
 .desc {
