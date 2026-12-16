@@ -66,7 +66,7 @@ function track(e: MouseEvent) {
 
 <style scoped>
 .skills {
-  background: var(--bg);
+  background: transparent;
   color: var(--fg);
   padding: 104px 0;
 }
@@ -131,7 +131,7 @@ function track(e: MouseEvent) {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(198, 242, 78, 0.1), transparent 65%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), var(--accent-a10), transparent 65%);
   opacity: 0;
   transition: opacity 0.35s;
   pointer-events: none;
@@ -139,8 +139,8 @@ function track(e: MouseEvent) {
 
 .card:hover {
   transform: translateY(-5px);
-  border-color: rgba(198, 242, 78, 0.32);
-  box-shadow: 0 24px 60px -28px rgba(198, 242, 78, 0.45);
+  border-color: var(--accent-a32);
+  box-shadow: 0 24px 60px -28px var(--accent-a45);
 }
 
 .card:hover::after {

@@ -59,7 +59,7 @@ function run() {
 
 <style scoped>
 .stats {
-  background: var(--bg-soft);
+  background: transparent;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   color: var(--fg);

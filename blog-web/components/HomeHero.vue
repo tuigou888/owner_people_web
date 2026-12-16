@@ -9,15 +9,6 @@ const termLines = [
 
 <template>
   <section class="hero">
-    <div class="hero-bg" aria-hidden="true">
-      <span class="blob blob-a" />
-      <span class="blob blob-b" />
-      <span class="grid" />
-      <span class="vignette" />
-    </div>
-
-    <HomeParticles />
-
     <div class="hero-inner">
       <div class="copy">
         <p class="eyebrow" style="--d: 0ms">
@@ -101,60 +92,13 @@ const termLines = [
 .hero {
   position: relative;
   overflow: hidden;
-  background: var(--bg);
+  background: transparent;
   color: var(--fg);
   padding: 96px 0 120px;
   isolation: isolate;
 }
 
-/* ---------- 背景层 ---------- */
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.5;
-}
-
-.blob-a {
-  width: 620px;
-  height: 620px;
-  left: -12%;
-  top: -22%;
-  background: radial-gradient(circle, var(--blob-a), transparent 62%);
-  animation: drift-a 26s ease-in-out infinite alternate;
-}
-
-.blob-b {
-  width: 560px;
-  height: 560px;
-  right: -10%;
-  bottom: -24%;
-  background: radial-gradient(circle, var(--blob-b), transparent 64%);
-  animation: drift-b 34s ease-in-out infinite alternate;
-}
-
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 42%, #000 30%, transparent 78%);
-}
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 30%, transparent 40%, var(--vignette) 100%);
-}
+/* 背景层已上移为全站统一背景（AppBackground），hero 保持透明以露出统一背景 */
 
 /* ---------- 内容 ---------- */
 .hero-inner {
@@ -187,7 +131,7 @@ const termLines = [
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(198, 242, 78, 0.55);
+  box-shadow: 0 0 0 0 var(--accent-a55);
   animation: pulse 2.1s ease-out infinite;
 }
 
@@ -254,11 +198,11 @@ const termLines = [
 .btn.solid {
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 10px 30px -10px rgba(198, 242, 78, 0.7);
+  box-shadow: 0 10px 30px -10px var(--accent-a70);
 }
 
 .btn.solid:hover {
-  box-shadow: 0 16px 40px -12px rgba(198, 242, 78, 0.95);
+  box-shadow: 0 16px 40px -12px var(--accent-a95);
 }
 
 .btn .arrow {
@@ -276,8 +220,8 @@ const termLines = [
 }
 
 .btn.line:hover {
-  border-color: rgba(198, 242, 78, 0.6);
-  background: rgba(198, 242, 78, 0.08);
+  border-color: var(--accent-a60);
+  background: var(--accent-a08);
 }
 
 .facts {
@@ -317,7 +261,7 @@ const termLines = [
   border-radius: 14px;
   background: var(--glass-bg);
   backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-strong), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: var(--shadow-strong), inset 0 1px 0 var(--glass-highlight);
   overflow: hidden;
   animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--d);
@@ -386,7 +330,7 @@ const termLines = [
   display: block;
   color: var(--terminal-out);
   padding-left: 18px;
-  border-left: 1px solid rgba(198, 242, 78, 0.25);
+  border-left: 1px solid var(--accent-a25);
   margin-top: 4px;
 }
 
@@ -415,7 +359,7 @@ const termLines = [
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid rgba(198, 242, 78, 0.16);
+  border: 1px solid var(--accent-a16);
 }
 
 .r1 {
@@ -426,13 +370,13 @@ const termLines = [
 
 .r2 {
   inset: 26%;
-  border-color: rgba(79, 240, 208, 0.2);
+  border-color: var(--aqua-a20);
   animation: spin 22s linear infinite reverse;
 }
 
 .r3 {
   inset: 40%;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--orb-ring-dim);
   animation: spin 46s linear infinite;
 }
 
@@ -444,7 +388,7 @@ const termLines = [
   height: 110px;
   margin: -55px 0 0 -55px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(198, 242, 78, 0.5), transparent 68%);
+  background: radial-gradient(circle, var(--accent-a50), transparent 68%);
   filter: blur(12px);
   animation: breathe 7s ease-in-out infinite;
 }
@@ -493,13 +437,13 @@ const termLines = [
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(198, 242, 78, 0.55);
+    box-shadow: 0 0 0 0 var(--accent-a55);
   }
   70% {
-    box-shadow: 0 0 0 12px rgba(198, 242, 78, 0);
+    box-shadow: 0 0 0 12px transparent;
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(198, 242, 78, 0);
+    box-shadow: 0 0 0 0 transparent;
   }
 }
 
@@ -526,18 +470,6 @@ const termLines = [
   50% {
     transform: scale(1.18);
     opacity: 1;
-  }
-}
-
-@keyframes drift-a {
-  to {
-    transform: translate3d(60px, 40px, 0) scale(1.12);
-  }
-}
-
-@keyframes drift-b {
-  to {
-    transform: translate3d(-50px, -30px, 0) scale(1.08);
   }
 }
 

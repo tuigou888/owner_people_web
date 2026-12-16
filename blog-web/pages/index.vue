@@ -77,7 +77,7 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 
 <style scoped>
 .home {
-  background: var(--bg);
+  background: transparent;
 }
 
 /* 共享的区块头 */
@@ -133,7 +133,6 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 
 /* 文章流 */
 .feed {
-  background: var(--bg);
   padding: 96px 0 104px;
   border-top: 1px solid var(--border);
 }
@@ -162,7 +161,7 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 }
 
 .row:hover {
-  background: rgba(198, 242, 78, 0.045);
+  background: var(--accent-a04);
   padding-left: 20px;
   text-decoration: none;
 }
@@ -209,9 +208,7 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 .closing {
   position: relative;
   padding: 112px 0 128px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(198, 242, 78, 0.1), transparent 62%),
-    var(--bg-soft);
+  background: transparent;
   border-top: 1px solid var(--border);
   text-align: center;
   overflow: hidden;
@@ -264,8 +261,8 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 
 .btn.solid {
   background: var(--accent);
-  color: #0a0d05;
-  box-shadow: 0 10px 30px -10px rgba(198, 242, 78, 0.7);
+  color: var(--accent-ink);
+  box-shadow: 0 10px 30px -10px var(--accent-a70);
 }
 
 .btn.line {
@@ -275,7 +272,7 @@ useHead({ title: '贾晓宸 · AI 工程与安全研究' })
 }
 
 .btn.line:hover {
-  border-color: rgba(198, 242, 78, 0.6);
+  border-color: var(--accent-a60);
 }
 
 @media (max-width: 820px) {

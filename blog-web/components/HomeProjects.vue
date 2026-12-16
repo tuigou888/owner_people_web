@@ -72,7 +72,7 @@ const projects = [
 
 <style scoped>
 .projects {
-  background: var(--bg-elev);
+  background: transparent;
   color: var(--fg);
   padding: 104px 0;
   border-top: 1px solid var(--border);
@@ -146,14 +146,14 @@ const projects = [
 
 .card:hover {
   transform: translateY(-4px);
-  border-color: rgba(79, 240, 208, 0.32);
+  border-color: var(--aqua-a32);
 }
 
 .sheen {
   position: absolute;
   inset: auto 0 0 0;
   height: 0;
-  background: linear-gradient(to top, rgba(79, 240, 208, 0.12), transparent);
+  background: linear-gradient(to top, var(--aqua-a12), transparent);
   transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
 }

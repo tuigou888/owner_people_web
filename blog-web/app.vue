@@ -12,6 +12,8 @@ function goSearch() {
 
 <template>
   <div class="app">
+    <!-- 全站统一背景：固定最底层 z-index:-1，所有页面共享同一套视觉 -->
+    <AppBackground />
     <header class="site-header">
       <div class="header-inner">
         <NuxtLink to="/" class="brand">
