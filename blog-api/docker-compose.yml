@@ -136,6 +136,9 @@ services:
         VITE_API_BASE: ${PUBLIC_API_BASE:-http://localhost:8080}
         # 管理端部署路径：与读者端共用域名时填 /admin/（需重新构建）
         VITE_BASE: ${ADMIN_BASE_PATH:-/}
+        # 读者端地址：「查看站点」跳转目标。同域名部署留空即可（自动取同源根路径），
+        # 管理端独立域名时填读者端完整地址（需重新构建）
+        VITE_SITE_URL: ${PUBLIC_SITE_URL:-}
     ports:
       - "127.0.0.1:8090:80"
     depends_on:

@@ -4,7 +4,9 @@ WORKDIR /src
 ARG VITE_API_BASE=http://localhost:8080
 # 部署在子路径时传入前缀（如 /admin/），与读者端共用域名时必填
 ARG VITE_BASE=/
-ENV VITE_API_BASE=$VITE_API_BASE VITE_BASE=$VITE_BASE
+# 读者端地址（「查看站点」跳转目标）：独立域名部署时传入，子路径部署留空
+ARG VITE_SITE_URL=
+ENV VITE_API_BASE=$VITE_API_BASE VITE_BASE=$VITE_BASE VITE_SITE_URL=$VITE_SITE_URL
 COPY package.json package-lock.json* ./
 RUN npm ci || npm install
 COPY . .
