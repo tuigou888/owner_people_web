@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"time"
+
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
@@ -20,6 +22,31 @@ func (r *SettingRepository) All() (map[string]string, error) {
 		out[row.Key] = row.Value
 	}
 	return out, nil
+}
+
+// Has 判断某个设置键是否已存在于数据库（区分「未初始化」和「显式清空」）
+func (r *SettingRepository) Has(key string) (bool, error) {
+	var n int64
+	err := r.DB.Model(&model.SiteSetting{}).Where("key = ?", key).Count(&n).Error
+	return n > 0, err
+}
+
+// EarliestActivityTime 库中最早的业务时间（用于老站点推算首次运行时间）
+func (r *SettingRepository) EarliestActivityTime() (time.Time, bool, error) {
+	var row struct {
+		TS *time.Time
+	}
+	err := r.DB.Raw(`
+		SELECT MIN(ts) AS ts FROM (
+			SELECT MIN(created_at) AS ts FROM users
+			UNION ALL SELECT MIN(created_at) FROM posts
+			UNION ALL SELECT MIN(created_at) FROM tags
+			UNION ALL SELECT MIN(created_at) FROM comments
+		) s`).Scan(&row).Error
+	if err != nil || row.TS == nil {
+		return time.Time{}, false, err
+	}
+	return *row.TS, true, nil
 }
 
 // UpsertMany 批量写入站点设置（存在则更新，不存在则插入）

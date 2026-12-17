@@ -53,6 +53,11 @@ func main() {
 		log.Fatalf("数据库迁移失败: %v", err)
 	}
 
+	// 首次启动记录建站日期（老站点按最早业务时间推算，之后不再自动改动）
+	if err := service.NewSettingsService(&repository.SettingRepository{DB: db}).EnsureStartedAt(); err != nil {
+		log.Printf("初始化建站日期失败: %v", err)
+	}
+
 	rdb := redis.NewClient(&redis.Options{Addr: cfg.RedisAddr})
 	if err := rdb.Ping(context.Background()).Err(); err != nil {
 		log.Fatalf("Redis 连接失败: %v", err)

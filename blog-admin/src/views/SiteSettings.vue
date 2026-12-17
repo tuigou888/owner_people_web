@@ -13,6 +13,8 @@ const form = reactive({
   site_tagline: '',
   site_description: '',
   site_footer: '',
+  icp: '',
+  site_started_at: '',
   comments_enabled: true,
 })
 
@@ -25,6 +27,8 @@ async function load() {
     form.site_tagline = d.site_tagline ?? ''
     form.site_description = d.site_description ?? ''
     form.site_footer = d.site_footer ?? ''
+    form.icp = d.icp ?? ''
+    form.site_started_at = d.site_started_at ?? ''
     form.comments_enabled = d.comments_enabled !== '0'
     loaded.value = true
   } finally {
@@ -40,6 +44,8 @@ async function save() {
       site_tagline: form.site_tagline,
       site_description: form.site_description,
       site_footer: form.site_footer,
+      icp: form.icp,
+      site_started_at: form.site_started_at,
       comments_enabled: form.comments_enabled ? '1' : '0',
     })
     ElMessage.success('站点设置已保存')
@@ -87,6 +93,30 @@ onMounted(load)
           <span class="field-label">页脚文案</span>
           <el-input v-model="form.site_footer" maxlength="120" show-word-limit placeholder="版权与技术支持信息" />
           <span class="field-hint">显示在读者端页面底部</span>
+        </label>
+      </section>
+
+      <!-- 备案与运行时间 -->
+      <section class="set-panel glass-panel">
+        <h3 class="set-title"><el-icon><Stamp /></el-icon> 备案与运行时间</h3>
+
+        <label class="field">
+          <span class="field-label">备案号</span>
+          <el-input v-model="form.icp" maxlength="64" show-word-limit placeholder="例如：京ICP备XXXXXXXX号-1（可选）" />
+          <span class="field-hint">填写后显示在读者端页脚；留空则不显示</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">建站日期</span>
+          <el-date-picker
+            v-model="form.site_started_at"
+            type="date"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="选择建站日期"
+            style="width: 100%"
+          />
+          <span class="field-hint">默认取系统首次运行日期（自动记录），可手动修改；页脚据此展示「本站已运行 X 年 X 天」，留空则不显示</span>
         </label>
       </section>
 

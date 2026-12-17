@@ -295,6 +295,30 @@ h4 {
   max-width: 1180px;
   margin: 0 auto;
   padding: 0 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.footer-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--faint);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-runtime::before {
+  content: '▮';
+  color: var(--accent);
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+.footer-icp:hover {
+  color: var(--accent);
 }
 
 /* 滚动淡入（配合 v-reveal 指令） */

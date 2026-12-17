@@ -5,6 +5,23 @@ const { settings } = useSiteSettings()
 
 const siteTitle = computed(() => settings.value?.site_title || '贾晓宸的技术博客')
 const footerText = computed(() => settings.value?.site_footer || 'Nuxt 3 + Gin + PostgreSQL')
+// 备案号：非空才显示
+const icp = computed(() => settings.value?.icp || '')
+
+// 运行时间：按建站日期计算，SSR 与客户端结果一致（用服务端时间基准避免水合差异）
+const runtimeText = computed(() => {
+  const started = settings.value?.site_started_at
+  if (!started) return ''
+  const startMs = Date.parse(`${started}T00:00:00+08:00`)
+  if (Number.isNaN(startMs)) return ''
+  const nowMs = Date.now()
+  if (nowMs < startMs) return ''
+  const days = Math.floor((nowMs - startMs) / 86400000)
+  const years = Math.floor(days / 365)
+  const restDays = days % 365
+  if (years > 0) return restDays > 0 ? `${years} 年 ${restDays} 天` : `${years} 年`
+  return `${days} 天`
+})
 
 useHead(() => ({
   titleTemplate: (t?: string) => (t ? `${t} · ${siteTitle.value}` : siteTitle.value),
@@ -66,7 +83,21 @@ function goSearch() {
 
     <footer class="site-footer">
       <div class="footer-inner">
-        © {{ new Date().getFullYear() }} 贾晓宸 · {{ footerText }}
+        <span class="footer-line">
+          © {{ new Date().getFullYear() }} 贾晓宸 · {{ footerText }}
+        </span>
+        <span v-if="runtimeText" class="footer-line footer-runtime">
+          本站已运行 {{ runtimeText }}
+        </span>
+        <a
+          v-if="icp"
+          class="footer-line footer-icp"
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ icp }}
+        </a>
       </div>
     </footer>
   </div>

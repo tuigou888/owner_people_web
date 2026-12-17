@@ -117,7 +117,7 @@ GET    /api/v1/posts/:slug/comments   已审核评论
 POST   /api/v1/posts/:slug/comments   提交评论（限流 1/分钟/IP）
 GET    /api/v1/search?q=              全文搜索
 GET    /api/v1/site/overview          站点概览（统计 + 最新文章）
-GET    /api/v1/site/settings          站点设置（标题/副标题/描述/页脚/评论开关）
+GET    /api/v1/site/settings          站点设置（标题/副标题/描述/页脚/备案号/建站时间/评论开关）
 ```
 
 **管理端（JWT）**
