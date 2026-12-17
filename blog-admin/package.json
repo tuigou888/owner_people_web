@@ -8,6 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "axios": "^1.7.0",
     "element-plus": "^2.9.0",
     "md-editor-v3": "^5.0.0",

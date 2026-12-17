@@ -1,183 +1,354 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import api from '../api'
+import PageHeader from '../components/PageHeader.vue'
+import StatCard from '../components/StatCard.vue'
+import TrendChart from '../components/TrendChart.vue'
 
-const data = ref<any>(null)
 const loading = ref(true)
+const data = ref<any>(null)
+const pendingComments = ref<any[]>([])
 
 async function load() {
   loading.value = true
   try {
-    const res: any = await api.get('/api/v1/admin/stats/overview')
-    data.value = res.data
+    const [stats, comments]: any[] = await Promise.all([
+      api.get('/api/v1/admin/stats/overview'),
+      api.get('/api/v1/admin/comments', { params: { status: 0, page: 1, page_size: 5 } }),
+    ])
+    data.value = stats.data
+    pendingComments.value = comments.data ?? []
   } finally {
     loading.value = false
   }
 }
 
-// 趋势柱状图高度：相对最大值归一化，全 0 时留最小高度
-const maxPv = computed(() => Math.max(1, ...(data.value?.trend ?? []).map((t: any) => t.pv)))
+async function approve(row: any) {
+  await api.put(`/api/v1/admin/comments/${row.id}/status`, { status: 1 })
+  ElMessage.success('已通过该评论')
+  pendingComments.value = pendingComments.value.filter((c) => c.id !== row.id)
+  // 同步刷新看板计数
+  const stats: any = await api.get('/api/v1/admin/stats/overview')
+  data.value = stats.data
+}
 
-function barHeight(pv: number) {
-  return `${Math.max(2, Math.round((pv / maxPv.value) * 100))}%`
+function fmt(n: number) {
+  return (n ?? 0).toLocaleString('en-US')
 }
 
 onMounted(load)
 </script>
 
 <template>
-  <div v-loading="loading" class="page">
-    <header class="bar">
-      <h2>数据看板</h2>
-      <div>
-        <router-link to="/posts" style="margin-right: 8px">
-          <el-button>文章管理</el-button>
+  <div v-loading="loading" class="dash">
+    <PageHeader title="数据看板" desc="站点内容、互动与访问概览">
+      <template #actions>
+        <el-button :loading="loading" @click="load">
+          <el-icon><Refresh /></el-icon>&nbsp;刷新
+        </el-button>
+        <router-link to="/posts/new">
+          <el-button type="primary"><el-icon><EditPen /></el-icon>&nbsp;写文章</el-button>
         </router-link>
-        <router-link to="/comments">
-          <el-button>评论管理</el-button>
-        </router-link>
-      </div>
-    </header>
+      </template>
+    </PageHeader>
 
-    <div v-if="data" class="cards">
-      <div class="card">
-        <p class="label">文章</p>
-        <p class="value">{{ data.posts.total }}</p>
-        <p class="sub">已发布 {{ data.posts.published }} · 草稿 {{ data.posts.draft }}</p>
+    <template v-if="data">
+      <!-- KPI 卡片 -->
+      <div class="kpi-grid">
+        <StatCard
+          icon="Document"
+          tone="accent"
+          label="文章总数"
+          :value="fmt(data.posts.total)"
+          :hint="`已发布 ${data.posts.published} · 草稿 ${data.posts.draft}`"
+        />
+        <StatCard
+          icon="ChatDotRound"
+          tone="aqua"
+          label="评论总数"
+          :value="fmt(data.comments.total)"
+          :hint="data.comments.pending > 0 ? `${data.comments.pending} 条待审核` : '暂无待审核'"
+        />
+        <StatCard
+          icon="View"
+          tone="pink"
+          label="总阅读量"
+          :value="fmt(data.views.total)"
+          hint="全部已发布文章累计"
+        />
+        <StatCard
+          icon="Odometer"
+          tone="warn"
+          label="今日 PV"
+          :value="fmt(data.views.today)"
+          hint="Redis 实时计数"
+        />
       </div>
-      <div class="card">
-        <p class="label">评论</p>
-        <p class="value">{{ data.comments.total }}</p>
-        <p class="sub" :class="{ warn: data.comments.pending > 0 }">
-          待审核 {{ data.comments.pending }}
-        </p>
-      </div>
-      <div class="card">
-        <p class="label">总阅读量</p>
-        <p class="value">{{ data.views.total }}</p>
-        <p class="sub">全部已发布文章累计</p>
-      </div>
-      <div class="card">
-        <p class="label">今日 PV</p>
-        <p class="value">{{ data.views.today }}</p>
-        <p class="sub">Redis 实时计数</p>
-      </div>
-    </div>
 
-    <section v-if="data" class="panel">
-      <h3>近 7 天访问趋势</h3>
-      <div class="chart">
-        <div v-for="t in data.trend" :key="t.day" class="col">
-          <span class="num">{{ t.pv }}</span>
-          <div class="bar-wrap">
-            <div class="bar" :style="{ height: barHeight(t.pv) }" />
+      <!-- 访问趋势 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>近 7 天访问趋势</h3>
+            <p class="panel-sub">每日页面访问量（PV）</p>
           </div>
-          <span class="day">{{ t.day.slice(5) }}</span>
+          <span class="legend"><i class="dot" /> 访问量</span>
         </div>
-      </div>
-    </section>
+        <TrendChart :points="data.trend || []" />
+      </section>
 
-    <section v-if="data" class="panel">
-      <h3>热门文章 Top 10</h3>
-      <el-table :data="data.top_posts" stripe>
-        <el-table-column label="#" type="index" width="60" />
-        <el-table-column prop="title" label="标题" min-width="240" />
-        <el-table-column prop="views" label="阅读量" width="110" />
-      </el-table>
-    </section>
+      <!-- 底部两栏：热门文章 + 待审核评论 -->
+      <div class="bottom-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>热门文章 Top 10</h3>
+              <p class="panel-sub">按累计阅读量排序</p>
+            </div>
+            <router-link to="/posts" class="more">全部文章 →</router-link>
+          </div>
+
+          <div v-if="data.top_posts?.length" class="rank-list">
+            <div v-for="(p, i) in data.top_posts" :key="p.id" class="rank-row">
+              <span class="rank-no" :class="{ top: i < 3 }">{{ i + 1 }}</span>
+              <router-link :to="`/posts/${p.id}/edit`" class="rank-title">
+                {{ p.title }}
+              </router-link>
+              <span class="rank-views num">
+                <el-icon><View /></el-icon> {{ fmt(p.views) }}
+              </span>
+            </div>
+          </div>
+          <el-empty v-else description="暂无已发布文章" :image-size="72" />
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>待审核评论</h3>
+              <p class="panel-sub">最近 5 条待处理</p>
+            </div>
+            <router-link to="/comments" class="more">去处理 →</router-link>
+          </div>
+
+          <div v-if="pendingComments.length" class="pending-list">
+            <div v-for="c in pendingComments" :key="c.id" class="pending-row">
+              <div class="pending-main">
+                <div class="pending-top">
+                  <strong>{{ c.author_name || '匿名' }}</strong>
+                  <span class="pending-time">{{ (c.created_at || '').slice(5, 16).replace('T', ' ') }}</span>
+                </div>
+                <p class="pending-text">{{ c.content }}</p>
+              </div>
+              <el-button size="small" type="primary" plain @click="approve(c)">通过</el-button>
+            </div>
+          </div>
+          <el-empty v-else description="太好了，没有待审核评论" :image-size="72" />
+        </section>
+      </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.page {
-  max-width: 960px;
+.dash {
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 24px;
 }
-.bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-.bar h2 {
-  margin: 0;
-}
-.cards {
+
+.kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: var(--admin-gap);
+  margin-bottom: var(--admin-gap);
 }
-.card {
-  background: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
-  padding: 16px 20px;
-}
-.label {
-  margin: 0;
-  color: #909399;
-  font-size: 13px;
-}
-.value {
-  margin: 6px 0;
-  font-size: 28px;
-  font-weight: 600;
-  color: #303133;
-}
-.sub {
-  margin: 0;
-  font-size: 12px;
-  color: #909399;
-}
-.sub.warn {
-  color: #e6a23c;
-}
+
 .panel {
-  background: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin-bottom: 20px;
+  padding: 20px 22px;
+  margin-bottom: var(--admin-gap);
 }
-.panel h3 {
-  margin: 0 0 16px;
-  font-size: 15px;
-}
-.chart {
+
+.panel-head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
-  height: 180px;
+  margin-bottom: 18px;
 }
-.col {
-  flex: 1;
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  color: #eef1f6;
+}
+
+.panel-sub {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: #6d7484;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #8b93a5;
+}
+
+.legend .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4ff0d0, #c6f24e);
+}
+
+.more {
+  font-size: 13px;
+  color: #8b93a5;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.more:hover {
+  color: #c6f24e;
+}
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: var(--admin-gap);
+}
+
+.bottom-grid .panel {
+  margin-bottom: 0;
+}
+
+/* 热门排行榜 */
+.rank-list {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  height: 100%;
 }
-.num {
-  font-size: 12px;
-  color: #606266;
-}
-.bar-wrap {
-  flex: 1;
-  width: 100%;
+
+.rank-row {
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 6px 0;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
 }
-.bar {
-  width: 60%;
-  background: linear-gradient(180deg, #409eff, #79bbff);
-  border-radius: 4px 4px 0 0;
-  min-height: 2px;
+
+.rank-row:last-child {
+  border-bottom: none;
 }
-.day {
+
+.rank-no {
+  flex: 0 0 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
   font-size: 12px;
-  color: #909399;
+  font-weight: 700;
+  color: #8b93a5;
+  background: rgba(255, 255, 255, 0.05);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-no.top {
+  color: #0a0d05;
+  background: linear-gradient(135deg, #c6f24e, #4ff0d0);
+}
+
+.rank-title {
+  flex: 1;
+  min-width: 0;
+  color: #d7dce6;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s;
+}
+
+.rank-title:hover {
+  color: #c6f24e;
+}
+
+.rank-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #8b93a5;
+  white-space: nowrap;
+}
+
+/* 待审核评论 */
+.pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pending-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--admin-radius-sm);
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pending-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pending-top {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-bottom: 4px;
+}
+
+.pending-top strong {
+  font-size: 13px;
+  color: #eef1f6;
+}
+
+.pending-time {
+  font-size: 11.5px;
+  color: #6d7484;
+}
+
+.pending-text {
+  margin: 0;
+  font-size: 12.5px;
+  color: #8b93a5;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 1080px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

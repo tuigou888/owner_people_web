@@ -1,0 +1,9 @@
+.git
+.screenshots
+.baseline-snapshot
+.dsh-file-attachment
+**/node_modules
+**/.nuxt
+**/.output
+**/.env
+blog-api/backups

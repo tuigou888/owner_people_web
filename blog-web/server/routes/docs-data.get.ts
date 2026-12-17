@@ -3,8 +3,8 @@ import { marked } from 'marked'
 /**
  * 文档中心数据源。
  *
- * 文档放在 blog-web/server/assets/docs/*.md，按 Nitro 的约定自动打包进服务端产物
- * （storage 名 `assets:server`），因此这里读的是镜像内资源，不依赖宿主机文件路径。
+ * 文档放在仓库根目录 docs/*.md，由 nuxt.config.ts 的 nitro.serverAssets 打包进服务端产物
+ * （storage 名 `assets:docs`），因此这里读的是镜像内资源，不依赖宿主机文件路径。
  *
  * 接口约定：
  *   GET /docs-data                → { docs: 元信息列表 }（不含正文 HTML）
@@ -90,8 +90,8 @@ function countWords(md: string): number {
 
 export default defineEventHandler(async (event) => {
   const { slug } = getQuery(event)
-  const storage = useStorage('assets:server')
-  const keys = (await storage.getKeys('docs')).filter((k) => k.endsWith('.md')).sort()
+  const storage = useStorage('assets:docs')
+  const keys = (await storage.getKeys()).filter((k) => k.endsWith('.md')).sort()
 
   const docs: DocMeta[] = []
   let detail: DocDetail | null = null
@@ -99,7 +99,7 @@ export default defineEventHandler(async (event) => {
   for (const key of keys) {
     const raw = (await storage.getItem<string>(key)) ?? ''
     const { data, body } = splitFrontMatter(raw)
-    const docSlug = key.replace(/^docs[:/]/, '').replace(/\.md$/, '')
+    const docSlug = key.replace(/\.md$/, '')
     const words = countWords(body)
     const sections = (body.match(/^#{2,3}\s/gm) || []).length
 

@@ -1,9 +1,10 @@
 FROM node:22-alpine AS build
-WORKDIR /src
+WORKDIR /src/blog-web
 ENV NUXT_TELEMETRY_DISABLED=1
-COPY package.json package-lock.json* ./
+COPY blog-web/package.json blog-web/package-lock.json* ./
 RUN npm ci || npm install
-COPY . .
+COPY blog-web/ ./
+COPY docs/ /src/docs/
 RUN npm run build
 
 FROM node:22-alpine

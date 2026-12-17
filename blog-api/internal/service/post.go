@@ -142,14 +142,14 @@ func (s *PostService) Create(in CreatePostInput) (*model.Post, error) {
 	return p, nil
 }
 
-func (s *PostService) AdminList(page, pageSize int, q string) ([]model.Post, int64, error) {
+func (s *PostService) AdminList(page, pageSize int, q string, status int16) ([]model.Post, int64, error) {
 	if page < 1 {
 		page = 1
 	}
 	if pageSize < 1 || pageSize > 50 {
 		pageSize = 10
 	}
-	return s.Repo.ListAll(page, pageSize, q)
+	return s.Repo.ListAll(page, pageSize, q, status)
 }
 
 func (s *PostService) AdminGet(id uint64) (*model.Post, error) {

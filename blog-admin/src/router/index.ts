@@ -5,19 +5,26 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', redirect: '/dashboard' },
-    { path: '/login', component: () => import('../views/Login.vue') },
-    { path: '/dashboard', component: () => import('../views/Dashboard.vue') },
-    { path: '/posts', component: () => import('../views/PostList.vue') },
-    { path: '/posts/new', component: () => import('../views/PostEdit.vue') },
-    { path: '/posts/:id/edit', component: () => import('../views/PostEdit.vue') },
-    { path: '/comments', component: () => import('../views/CommentList.vue') },
+    { path: '/login', component: () => import('../views/Login.vue'), meta: { public: true } },
+    {
+      path: '/',
+      component: () => import('../layouts/AdminLayout.vue'),
+      children: [
+        { path: 'dashboard', component: () => import('../views/Dashboard.vue'), meta: { title: '数据看板', icon: 'Odometer' } },
+        { path: 'posts', component: () => import('../views/PostList.vue'), meta: { title: '文章管理', icon: 'Document' } },
+        { path: 'posts/new', component: () => import('../views/PostEdit.vue'), meta: { title: '写文章', activeMenu: '/posts' } },
+        { path: 'posts/:id/edit', component: () => import('../views/PostEdit.vue'), meta: { title: '编辑文章', activeMenu: '/posts' } },
+        { path: 'comments', component: () => import('../views/CommentList.vue'), meta: { title: '评论管理', icon: 'ChatDotRound' } },
+      ],
+    },
   ],
 })
 
 // 未登录一律先去登录页
 router.beforeEach((to) => {
   const token = localStorage.getItem('token')
-  if (to.path !== '/login' && !token) return '/login'
+  if (!to.meta.public && !token) return '/login'
+  if (to.path === '/login' && token) return '/dashboard'
 })
 
 export default router

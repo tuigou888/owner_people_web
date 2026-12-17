@@ -160,11 +160,11 @@ blog/
 │   ├── pages/                首页、文章列表、详情、搜索、文档中心
 │   ├── components/           导航、粒子背景、评论、统计卡片等
 │   ├── composables/          useApi（SSR/CSR 双地址）、useTheme（主题记忆）
-│   ├── server/assets/docs/   文档中心内容（Markdown，构建期打包进镜像）
 │   └── assets/css/main.css   全站设计变量（深浅主题都在这一个文件里换值）
 ├── blog-admin/               Vue 3 管理端
 │   ├── src/                  登录、文章编辑、评论审核、数据看板
 │   └── vite.config.ts        base 前缀与 API 地址注入
+├── docs/                     文档中心内容（Markdown，构建期打包进镜像）
 └── README.md                 仓库门面：快速开始 + 文档索引
 ```
 

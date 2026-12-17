@@ -142,7 +142,9 @@ services:
       - api
 
   web:
-    build: ../blog-web
+    build:
+      context: ..
+      dockerfile: blog-web/Dockerfile
     environment:
       # SSR 走容器网络；浏览器端用同源 /api，无需注入对外地址
       NUXT_API_BASE: http://api:8080

@@ -11,8 +11,8 @@ blog/
 ├── blog-api/       Go + Gin + GORM 后端，含编排文件、网关配置与备份脚本
 │   └── gateway/    统一入口 Nginx 配置（按路径分流，宝塔只需一条反代）
 ├── blog-web/       Nuxt 3 读者端（SSR，SEO 友好）
-│   └── server/assets/docs/  文档中心内容（Markdown，随镜像构建）
 ├── blog-admin/     Vue 3 + Element Plus 管理端（SPA）
+├── docs/           文档中心内容（Markdown，随镜像构建）
 └── README.md       仓库门面与文档入口
 ```
 
@@ -20,11 +20,11 @@ blog/
 
 | 文档 | 内容 |
 |---|---|
-| [项目概览](blog-web/server/assets/docs/01-overview.md) | 技术栈、运行架构、代码结构、数据模型、接口 |
-| [部署与运维手册](blog-web/server/assets/docs/02-deployment.md) | 上线步骤、网关反代、备份恢复、排障、监控、检查清单 |
-| [搭建方案与落地复盘](blog-web/server/assets/docs/03-plan.md) | 选型对比、功能规划、实际落地差异与踩坑记录 |
+| [项目概览](docs/01-overview.md) | 技术栈、运行架构、代码结构、数据模型、接口 |
+| [部署与运维手册](docs/02-deployment.md) | 上线步骤、网关反代、备份恢复、排障、监控、检查清单 |
+| [搭建方案与落地复盘](docs/03-plan.md) | 选型对比、功能规划、实际落地差异与踩坑记录 |
 
-以上三篇同时发布在站内 `/docs`，内容与仓库内文件一致（文档源在 `blog-web/server/assets/docs/`）。
+以上三篇同时发布在站内 `/docs`，内容与仓库内文件一致（文档源在根目录 `docs/`）。
 
 ## 技术栈
 
@@ -137,7 +137,7 @@ GET    /api/v1/admin/stats/overview     统计看板
 ## 生产部署（宝塔面板）
 
 > 下面是速览版。完整步骤（密钥生成、网关分流规则、图片上传 https 处理、备份恢复、故障排查、监控告警、上线检查清单）见
-> [部署与运维手册](blog-web/server/assets/docs/02-deployment.md) 或站内 `/docs/02-deployment`。
+> [部署与运维手册](docs/02-deployment.md) 或站内 `/docs/02-deployment`。
 
 ### 架构
 
@@ -205,6 +205,11 @@ curl http://127.0.0.1:8080/healthz
 cd /www/wwwroot/blog && git pull
 cd blog-api && docker compose up -d --build
 ```
+
+只改了某一端时单独重建即可，例如读者端 `docker compose up -d --build web`、后端 `docker compose up -d --build api`。
+
+> 注意：`restart` 和 `up -d` 都不会让新代码生效（镜像复用旧构建产物），代码变更必须带 `--build`；仅改 `.env` 时才用 `up -d` 重建容器。完整命令速查与原理见
+> [部署与运维手册 10.2 手动重建、重启与升级](docs/02-deployment.md#102-手动重建重启与升级)。
 
 ### 6. 备份外迁
 

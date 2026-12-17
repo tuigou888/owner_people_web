@@ -56,7 +56,12 @@ func (h *PostHandler) Create(c *gin.Context) {
 func (h *PostHandler) AdminList(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	size, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
-	posts, total, err := h.Svc.AdminList(page, size, c.Query("q"))
+	// status 缺省或非法值一律视为 -1（全部）
+	status, _ := strconv.Atoi(c.DefaultQuery("status", "-1"))
+	if status != 0 && status != 1 {
+		status = -1
+	}
+	posts, total, err := h.Svc.AdminList(page, size, c.Query("q"), int16(status))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

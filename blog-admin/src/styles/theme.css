@@ -1,0 +1,258 @@
+/* =====================================================================
+   博客管理端 · 全局设计系统
+   与读者端赛博朋克品牌保持同一套视觉语言：深空底色 + 荧光绿主色 + 水青强调。
+   基础暗色由 Element Plus 官方 dark 变量提供，这里只做品牌化覆写与组件级定制。
+   ===================================================================== */
+
+:root {
+  /* ---- 品牌色板（取自读者端 main.css，保证跨端一致）---- */
+  --brand-bg: #05060a;
+  --brand-bg-soft: #080a0f;
+  --brand-card: #0a0c12;
+  --brand-field: #0d1018;
+  --brand-fg: #eef1f6;
+  --brand-fg-strong: #f4f6fa;
+  --brand-fg-dim: #b9c0ce;
+  --brand-muted: #8b93a5;
+  --brand-faint: #6d7484;
+  --brand-border: rgba(255, 255, 255, 0.09);
+  --brand-border-strong: rgba(255, 255, 255, 0.16);
+  --brand-accent: #c6f24e;
+  --brand-accent-ink: #0a0d05;
+  --brand-aqua: #4ff0d0;
+  --brand-pink: #ff2d78;
+  --brand-danger: #ff6b6b;
+  --brand-warn: #e6a23c;
+
+  /* ---- 管理端布局尺度 ---- */
+  --admin-sidebar-w: 232px;
+  --admin-sidebar-w-collapsed: 64px;
+  --admin-header-h: 60px;
+  --admin-radius: 14px;
+  --admin-radius-sm: 10px;
+  --admin-gap: 18px;
+  --admin-shadow: 0 18px 48px -24px rgba(0, 0, 0, 0.75);
+  --admin-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ---- Element Plus 品牌化覆写 ---- */
+  --el-color-primary: #c6f24e;
+  --el-color-primary-light-3: #a5d43f;
+  --el-color-primary-light-5: #86b232;
+  --el-color-primary-light-7: #679026;
+  --el-color-primary-light-8: #587c20;
+  --el-color-primary-light-9: rgba(198, 242, 78, 0.14);
+  --el-color-primary-dark-2: #aee03f;
+  --el-color-success: #4ff0d0;
+  --el-color-warning: #e6a23c;
+  --el-color-danger: #ff6b6b;
+  --el-color-error: #ff6b6b;
+  --el-color-info: #8b93a5;
+
+  --el-bg-color: #0a0c12;
+  --el-bg-color-page: #05060a;
+  --el-bg-color-overlay: #0d1018;
+  --el-text-color-primary: #eef1f6;
+  --el-text-color-regular: #b9c0ce;
+  --el-text-color-secondary: #8b93a5;
+  --el-text-color-placeholder: #6d7484;
+  --el-border-color: rgba(255, 255, 255, 0.12);
+  --el-border-color-light: rgba(255, 255, 255, 0.09);
+  --el-border-color-lighter: rgba(255, 255, 255, 0.07);
+  --el-border-color-extra-light: rgba(255, 255, 255, 0.05);
+  --el-fill-color: rgba(255, 255, 255, 0.06);
+  --el-fill-color-light: rgba(255, 255, 255, 0.045);
+  --el-fill-color-lighter: rgba(255, 255, 255, 0.03);
+  --el-fill-color-blank: transparent;
+  --el-mask-color: rgba(5, 6, 10, 0.72);
+
+  --el-font-family: 'SF Pro Text', 'PingFang SC', 'Noto Sans SC',
+    'Microsoft YaHei', system-ui, sans-serif;
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 8px;
+}
+
+/* 荧光绿主按钮用深墨色文字，保证对比度 */
+.el-button--primary {
+  --el-button-text-color: #0a0d05;
+  --el-button-bg-color: #c6f24e;
+  --el-button-border-color: #c6f24e;
+  --el-button-hover-text-color: #0a0d05;
+  --el-button-hover-bg-color: #d3f76e;
+  --el-button-hover-border-color: #d3f76e;
+  --el-button-active-text-color: #0a0d05;
+  --el-button-active-bg-color: #b5e33c;
+  --el-button-active-border-color: #b5e33c;
+  font-weight: 600;
+}
+
+.el-button--primary.is-plain {
+  --el-button-text-color: #c6f24e;
+  --el-button-bg-color: rgba(198, 242, 78, 0.1);
+  --el-button-border-color: rgba(198, 242, 78, 0.4);
+  --el-button-hover-text-color: #0a0d05;
+  --el-button-hover-bg-color: #c6f24e;
+  --el-button-hover-border-color: #c6f24e;
+}
+
+.el-button {
+  border-radius: 10px;
+  transition: all 0.2s var(--admin-ease);
+}
+
+.el-button.is-text:hover,
+.el-button.is-link:hover {
+  background: rgba(198, 242, 78, 0.1);
+}
+
+/* 输入控件：深色场域 + 聚焦荧光描边 */
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  background: #0d1018;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  border-radius: 10px;
+  transition: box-shadow 0.2s var(--admin-ease);
+}
+
+.el-input__wrapper:hover,
+.el-textarea__inner:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px #c6f24e inset, 0 0 0 4px rgba(198, 242, 78, 0.14);
+}
+
+/* 表格：去掉默认白底，融入暗色面板 */
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgba(255, 255, 255, 0.03);
+  --el-table-border-color: rgba(255, 255, 255, 0.08);
+  --el-table-row-hover-bg-color: rgba(198, 242, 78, 0.06);
+  --el-table-text-color: #b9c0ce;
+  --el-table-header-text-color: #8b93a5;
+  background: transparent;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.el-table__inner-wrapper::before {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 卡片 / 面板基类：玻璃质感容器 */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.el-card {
+  --el-card-bg-color: #0a0c12;
+  --el-card-border-color: rgba(255, 255, 255, 0.09);
+  border-radius: var(--admin-radius);
+  overflow: hidden;
+}
+
+/* 标签页：底部荧光指示条 */
+.el-tabs__item.is-active {
+  color: #c6f24e;
+}
+
+.el-tabs__active-bar {
+  background-color: #c6f24e;
+}
+
+.el-tabs__nav-wrap::after {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 分页：当前页荧光高亮 */
+.el-pagination.is-background .el-pager li.is-active {
+  background-color: #c6f24e;
+  color: #0a0d05;
+  font-weight: 600;
+}
+
+.el-pagination.is-background .el-pager li {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* 消息提示 / 弹层统一暗色 */
+.el-message {
+  --el-message-bg-color: #0d1018;
+  --el-message-border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+
+.el-overlay {
+  background: rgba(3, 4, 7, 0.7);
+}
+
+.el-dialog,
+.el-drawer {
+  --el-dialog-bg-color: #0a0c12;
+  background: #0a0c12;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+}
+
+/* 下拉菜单 */
+.el-dropdown-menu {
+  background: #0d1018;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.el-dropdown-menu__item:not(.is-disabled):hover {
+  background: rgba(198, 242, 78, 0.12);
+  color: #c6f24e;
+}
+
+/* 加载遮罩 */
+.el-loading-mask {
+  background: rgba(5, 6, 10, 0.6);
+}
+
+/* 空状态文字 */
+.el-empty__description p {
+  color: #8b93a5;
+}
+
+/* 滚动条：细窄暗色 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(198, 242, 78, 0.4);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 选中态呼应品牌色 */
+::selection {
+  background: rgba(198, 242, 78, 0.32);
+  color: #f8fceb;
+}

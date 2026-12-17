@@ -1,5 +1,35 @@
+/* 全局基础重置：管理端固定为暗色品牌主题 */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family: "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  background: #f5f7fa;
+  font-family: 'SF Pro Text', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  background: #05060a;
+  color: #eef1f6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: #c6f24e;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: #d3f76e;
+}
+
+/* 数字使用等宽字形，统计看板对齐更整齐 */
+.num {
+  font-variant-numeric: tabular-nums;
 }

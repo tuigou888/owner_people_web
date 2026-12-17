@@ -170,8 +170,8 @@ cd blog
 │   ├── gateway/nginx.conf  统一入口分流规则（挂载进 gateway 容器）
 │   └── scripts/backup.sh
 ├── blog-web/               读者端（Nuxt 3）
-│   └── server/assets/docs/ 文档中心内容（Markdown，随镜像一起构建）
 ├── blog-admin/             管理端（Vue 3）
+├── docs/                   文档中心内容（Markdown，随镜像一起构建）
 └── README.md               仓库门面与文档入口
 ```
 
@@ -642,7 +642,7 @@ sign, err := minio.New(stripScheme(publicBaseURL), &minio.Options{
 
 `stripScheme` 只去掉协议，签名里的 Host 仍是域名本身；MinIO 的 V4 签名只校验 Host、路径与时间戳，不校验 scheme。因此 Nginx 把 `https://blog.example.com/blog/...` 反向代理到 `http://127.0.0.1:9002` 是安全的。
 
-> 若使用的是早期版本代码（`Secure: false` 写死），请先按 [10.2](#102-升级流程) 升级到当前版本再排查上述项。
+> 若使用的是早期版本代码（`Secure: false` 写死），请先按 [10.2](#102-手动重建重启与升级) 升级到当前版本再排查上述项。
 
 ---
 
@@ -711,18 +711,58 @@ docker compose up -d                  # 应用 .env 变更（如改密码）
 docker stats --no-stream              # 资源占用
 ```
 
-### 10.2 升级流程
+### 10.2 手动重建、重启与升级
+
+#### 先理解三种操作的区别
+
+| 操作 | 是否读取到新代码 | 说明 |
+|---|---|---|
+| `docker compose restart web` | 否 | 只重启现有容器，仍运行旧镜像，适合进程异常时临时重启 |
+| `git pull` + `docker compose up -d web` | 否 | 镜像已存在时直接复用旧镜像，只会重建容器并加载新的 `.env` |
+| `git pull` + `docker compose up -d --build web` | 是 | 重新执行 Dockerfile 构建，再替换容器 |
+
+原因是 `web` / `api` / `admin` 的源码和构建产物都通过 Dockerfile `COPY` 打包进镜像，容器运行时没有挂载宿主机代码目录。因此**代码有变更时必须带 `--build`**，只 `restart` 或只 `up -d` 都不会让新代码生效。
+
+#### 单独重建某一端（推荐，节省时间）
 
 ```bash
 cd /www/wwwroot/blog
 git pull
 
 cd blog-api
-docker compose up -d --build          # 重建有变更的镜像并滚动重启
-curl -s http://127.0.0.1:8080/healthz # 验证
+docker compose up -d --build web    # 读者端 Nuxt
+docker compose up -d --build api    # 后端 Go API
+docker compose up -d --build admin  # 管理端 Vue
 ```
 
-只改了某一端时可以单独重建，节省时间：
+#### 重建全部服务
+
+```bash
+cd /www/wwwroot/blog
+git pull
+cd blog-api
+docker compose up -d --build        # 重建有变更的镜像并替换容器
+curl -fsS http://127.0.0.1:8080/healthz   # 验证 API
+```
+
+#### 仅重启（不重建）
+
+```bash
+cd /www/wwwroot/blog/blog-api
+docker compose restart web          # 只重启读者端
+docker compose restart              # 重启全部服务
+```
+
+#### 修改 `.env` 后让配置生效
+
+```bash
+cd /www/wwwroot/blog/blog-api
+docker compose up -d web            # 按需替换 web / api / admin，加载新的环境变量
+```
+
+> `restart` 不会重新读取 `.env`，必须用 `up -d` 重建容器；仅改环境变量时不需要 `--build`。
+
+#### 各改动范围对应命令速查
 
 | 改动范围 | 命令 | 是否需要 `--build` |
 |---|---|---|
@@ -732,8 +772,20 @@ curl -s http://127.0.0.1:8080/healthz # 验证
 | 只改 `PUBLIC_API_BASE`（域名） | `docker compose up -d --build admin` + `docker compose up -d web` | admin 需要 |
 | 只改 `ADMIN_BASE_PATH`（管理端路径） | `docker compose up -d --build admin` | 是 |
 | 只改 `MINIO_PUBLIC_BASE_URL` 等 API 环境变量 | `docker compose up -d api` | 否 |
+| 网关 Nginx 配置 | `docker compose restart gateway` | 否 |
 
-> `admin` 的 API 地址与部署路径都是 Vite 打包期常量（Dockerfile 的 `ARG VITE_API_BASE` / `ARG VITE_BASE`），改了不重建会继续用旧值；`web` 用的是 Nuxt runtimeConfig，重建容器即可生效。
+> `admin` 的 API 地址与部署路径都是 Vite 打包期常量（Dockerfile 的 `ARG VITE_API_BASE` / `ARG VITE_BASE`），改了不重建会继续用旧值；`web` 用的是 Nuxt runtimeConfig，重建镜像后生效。
+
+#### 确认新代码已生效
+
+```bash
+cd /www/wwwroot/blog/blog-api
+docker compose ps                              # 确认容器 Up / healthy
+docker compose logs --tail=100 web             # 查看启动日志有无报错
+curl -I http://127.0.0.1:3080/                 # 通过容器本机端口验证页面可访问
+```
+
+浏览器访问线上域名时若仍是旧页面，先强制刷新（`Ctrl+Shift+R`）；若前置 CDN，再按需刷新 CDN 缓存。
 
 ### 10.3 回滚
 
@@ -1207,7 +1259,7 @@ tar czf blog-move.tgz backups/ .env
 
 **Q7：文档中心的内容怎么改？**
 
-文档源文件在 `blog-web/server/assets/docs/`，每篇顶部有 `title / description / order`
+文档源文件在仓库根目录 `docs/`，每篇顶部有 `title / description / order`
 三个字段控制标题、摘要与排序。改动后：
 
 ```bash
@@ -1215,7 +1267,7 @@ cd /www/wwwroot/blog && git pull
 cd blog-api && docker compose up -d --build web
 ```
 
-文档是**构建期打包**进镜像的，只改 Markdown 也必须重建 `web` 容器，重启无效。
+文档通过 Nuxt/Nitro 的 `serverAssets` 在**构建期打包**进镜像，只改 Markdown 也必须重建 `web` 容器，重启无效。
 
 ---
 

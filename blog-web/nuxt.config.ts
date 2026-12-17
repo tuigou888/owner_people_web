@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
   devtools: { enabled: false },
@@ -9,6 +11,13 @@ export default defineNuxtConfig({
   },
   // 本地开发时把浏览器的 /api 请求代理到后端；生产由网关同源转发
   nitro: {
+    // 文档源位于仓库根目录 docs/，作为服务端资源打包进产物，接口通过 assets:docs 读取
+    serverAssets: [
+      {
+        baseName: 'docs',
+        dir: fileURLToPath(new URL('../docs', import.meta.url)),
+      },
+    ],
     devProxy: {
       '/api': {
         target: `${process.env.NUXT_API_BASE || 'http://localhost:8080'}/api`,

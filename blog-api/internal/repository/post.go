@@ -55,8 +55,8 @@ func (r *PostRepository) FindOrCreateTag(name string) (model.Tag, error) {
 	return t, err
 }
 
-// 管理端：全量列表（含草稿），可按标题模糊搜索
-func (r *PostRepository) ListAll(page, pageSize int, q string) ([]model.Post, int64, error) {
+// 管理端：全量列表（含草稿），可按标题模糊搜索；status < 0 表示不过滤状态
+func (r *PostRepository) ListAll(page, pageSize int, q string, status int16) ([]model.Post, int64, error) {
 	var (
 		total int64
 		posts []model.Post
@@ -64,6 +64,9 @@ func (r *PostRepository) ListAll(page, pageSize int, q string) ([]model.Post, in
 	tx := r.DB.Model(&model.Post{})
 	if q != "" {
 		tx = tx.Where("title ILIKE ?", "%"+q+"%")
+	}
+	if status >= 0 {
+		tx = tx.Where("status = ?", status)
 	}
 	if err := tx.Count(&total).Error; err != nil {
 		return nil, 0, err
