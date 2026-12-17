@@ -24,10 +24,12 @@ type StatsOverview struct {
 		Total     int64 `json:"total"`
 		Published int64 `json:"published"`
 		Draft     int64 `json:"draft"`
+		Trash     int64 `json:"trash"`
 	} `json:"posts"`
 	Comments struct {
-		Total   int64 `json:"total"`
-		Pending int64 `json:"pending"`
+		Total    int64 `json:"total"`
+		Pending  int64 `json:"pending"`
+		Rejected int64 `json:"rejected"`
 	} `json:"comments"`
 	Views struct {
 		Total int64 `json:"total"`
@@ -50,11 +52,20 @@ func (s *StatsService) Overview(ctx context.Context) (*StatsOverview, error) {
 	}
 	o.Posts.Draft = o.Posts.Total - o.Posts.Published
 
+	if err := s.DB.Unscoped().Model(&model.Post{}).Where("deleted_at IS NOT NULL").
+		Count(&o.Posts.Trash).Error; err != nil {
+		return nil, err
+	}
+
 	if err := s.DB.Model(&model.Comment{}).Count(&o.Comments.Total).Error; err != nil {
 		return nil, err
 	}
 	if err := s.DB.Model(&model.Comment{}).Where("status = ?", model.CommentStatusPending).
 		Count(&o.Comments.Pending).Error; err != nil {
+		return nil, err
+	}
+	if err := s.DB.Model(&model.Comment{}).Where("status = ?", model.CommentStatusRejected).
+		Count(&o.Comments.Rejected).Error; err != nil {
 		return nil, err
 	}
 

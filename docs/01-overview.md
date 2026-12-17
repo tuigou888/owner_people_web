@@ -21,7 +21,7 @@ Vue 3 负责写作与审核后台，PostgreSQL / Redis / Meilisearch / MinIO 作
 |---|---|
 | 形态 | 单人博客 + 管理后台，非多租户、非 SaaS |
 | 读者端 | 服务端渲染（SSR），首屏直出 HTML，方便搜索引擎抓取与分享卡片预览 |
-| 管理端 | 纯 SPA，登录后发文、传图、审评论、看看板 |
+| 管理端 | 纯 SPA，登录后发文、传图、审评论、看看板，含标签/媒体库/回收站/站点设置 |
 | 部署 | 单台 Linux + 宝塔面板 + Docker Compose，单域名单证书 |
 | 数据 | 全部落 PostgreSQL，图片落 MinIO，搜索索引落 Meilisearch，缓存与计数落 Redis |
 
@@ -162,7 +162,7 @@ blog/
 │   ├── composables/          useApi（SSR/CSR 双地址）、useTheme（主题记忆）
 │   └── assets/css/main.css   全站设计变量（深浅主题都在这一个文件里换值）
 ├── blog-admin/               Vue 3 管理端
-│   ├── src/                  登录、文章编辑、评论审核、数据看板
+│   ├── src/                  登录、文章/标签/评论/媒体/回收站、站点设置、数据看板
 │   └── vite.config.ts        base 前缀与 API 地址注入
 ├── docs/                     文档中心内容（Markdown，构建期打包进镜像）
 └── README.md                 仓库门面：快速开始 + 文档索引
@@ -200,17 +200,28 @@ blog/
 | GET | `/api/v1/posts/:slug/comments` | 已审核评论（含回复） |
 | POST | `/api/v1/posts/:slug/comments` | 提交评论（蜜罐 + 限流） |
 | GET | `/api/v1/search?q=` | 全文搜索，返回高亮片段 |
+| GET | `/api/v1/site/overview` | 站点概览（统计 + 最新文章） |
+| GET | `/api/v1/site/settings` | 站点设置（标题/副标题/描述/页脚/评论开关） |
 
 **管理端（JWT）**
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/api/v1/admin/login` | 账号密码换 JWT |
-| GET/POST/PUT/DELETE | `/api/v1/admin/posts[/:id]` | 文章增删改查（含草稿） |
+| GET/POST/PUT/DELETE | `/api/v1/admin/posts[/:id]` | 文章增删改查（含草稿，`?q=` 搜标题、`?tag=` 按标签筛；DELETE 为移入回收站） |
+| PUT | `/api/v1/admin/posts/:id/status` | 快速发布 / 下架（只改状态不动正文） |
+| GET | `/api/v1/admin/trash/posts` | 回收站列表（`?q=` 搜标题） |
+| POST/DELETE | `/api/v1/admin/posts/:id/restore`、`/api/v1/admin/posts/:id/purge` | 从回收站恢复 / 永久删除 |
+| DELETE | `/api/v1/admin/trash` | 清空回收站 |
+| GET/POST/DELETE | `/api/v1/admin/tags[/:id]` | 标签列表（含引用文章数）/ 新建（重名 409）/ 删除 |
 | POST | `/api/v1/admin/upload/presign` | 取图片预签名直传 URL |
-| GET | `/api/v1/admin/comments` | 按状态筛选评论 |
+| GET/DELETE | `/api/v1/admin/uploads` | 媒体库列举 / 按 key 删除（仅限 `posts/` 前缀） |
+| GET | `/api/v1/admin/comments` | 按状态筛选评论（`?q=` 搜作者/邮箱/内容，带所属文章标题/slug） |
+| GET | `/api/v1/admin/comments/counts` | 各状态评论计数 |
 | PUT | `/api/v1/admin/comments/:id/status` | 审核通过 / 拒绝 |
-| GET | `/api/v1/admin/stats/overview` | 看板数据（总量、趋势、待审数） |
+| POST | `/api/v1/admin/comments/batch/status`、`/batch/delete` | 批量审核 / 批量删除 |
+| GET | `/api/v1/admin/stats/overview` | 看板数据（总量、趋势、待审/已拒绝/回收站数） |
+| GET/PUT | `/api/v1/admin/settings` | 站点设置读取 / 保存（白名单键） |
 
 ---
 

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"path"
+	"sort"
 	"strings"
 	"time"
 
@@ -89,4 +90,54 @@ func (c *Client) PresignPut(ctx context.Context, filename string) (key, uploadUR
 
 func (c *Client) PublicURL(key string) string {
 	return fmt.Sprintf("%s/%s/%s", c.publicBase, c.bucket, key)
+}
+
+// ObjectInfo 媒体库对象元数据
+type ObjectInfo struct {
+	Key          string    `json:"key"`
+	URL          string    `json:"url"`
+	Size         int64     `json:"size"`
+	LastModified time.Time `json:"last_modified"`
+}
+
+// ListObjects 列举 posts/ 前缀下的全部对象，按上传时间倒序返回最新的 limit 个。
+// MinIO 只能按 key 字典序枚举，这里枚举后在内存排序，保证媒体库「最新的在前」。
+func (c *Client) ListObjects(ctx context.Context, limit int) ([]ObjectInfo, error) {
+	if limit <= 0 || limit > 1000 {
+		limit = 200
+	}
+	listCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	var objs []ObjectInfo
+	ch := c.ops.ListObjects(listCtx, c.bucket, minio.ListObjectsOptions{
+		Prefix:    "posts/",
+		Recursive: true,
+	})
+	for object := range ch {
+		if object.Err != nil {
+			return nil, object.Err
+		}
+		objs = append(objs, ObjectInfo{
+			Key:          object.Key,
+			URL:          c.PublicURL(object.Key),
+			Size:         object.Size,
+			LastModified: object.LastModified,
+		})
+	}
+	sort.Slice(objs, func(i, j int) bool {
+		return objs[i].LastModified.After(objs[j].LastModified)
+	})
+	if len(objs) > limit {
+		objs = objs[:limit]
+	}
+	return objs, nil
+}
+
+// RemoveObject 删除对象；只允许删除 posts/ 前缀下的 key，防止路径穿越误删桶内其他内容
+func (c *Client) RemoveObject(ctx context.Context, key string) error {
+	if !strings.HasPrefix(key, "posts/") || strings.Contains(key, "..") {
+		return fmt.Errorf("非法对象 key")
+	}
+	return c.ops.RemoveObject(ctx, c.bucket, key, minio.RemoveObjectOptions{})
 }

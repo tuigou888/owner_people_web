@@ -114,6 +114,17 @@ watch(
   },
 )
 
+/* ---------------- 标签候选：拉取已有标签供下拉选择（仍可输入新建） ---------------- */
+const tagOptions = ref<string[]>([])
+async function loadTagOptions() {
+  try {
+    const res: any = await api.get('/api/v1/admin/tags')
+    tagOptions.value = (res.data ?? []).map((t: any) => t.name)
+  } catch {
+    /* 候选加载失败不影响手动输入 */
+  }
+}
+
 /* ---------------- 图片上传：预签名 URL 直传 MinIO ---------------- */
 async function onUploadImg(files: File[], callback: (urls: string[]) => void) {
   const urls: string[] = []
@@ -322,6 +333,7 @@ function onExportCommand(cmd: string) {
 /* ---------------- 生命周期 ---------------- */
 onMounted(async () => {
   loadPrefs()
+  loadTagOptions()
   window.addEventListener('keydown', onKeydown)
 
   if (editId.value === null) {
@@ -520,9 +532,11 @@ onBeforeUnmount(() => {
             filterable
             allow-create
             default-first-option
-            placeholder="输入后回车创建"
+            placeholder="选择已有标签或输入新建"
             style="width: 100%"
-          />
+          >
+            <el-option v-for="t in tagOptions" :key="t" :label="t" :value="t" />
+          </el-select>
         </section>
 
         <section class="set-panel glass-panel">

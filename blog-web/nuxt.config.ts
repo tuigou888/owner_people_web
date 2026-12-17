@@ -28,7 +28,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      titleTemplate: '%s · 贾晓宸的技术博客',
+      // 站点标题模板在 app.vue 中根据「站点设置」动态生成，这里不再写死
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],

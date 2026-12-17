@@ -61,7 +61,7 @@ func (h *PostHandler) AdminList(c *gin.Context) {
 	if status != 0 && status != 1 {
 		status = -1
 	}
-	posts, total, err := h.Svc.AdminList(page, size, c.Query("q"), int16(status))
+	posts, total, err := h.Svc.AdminList(page, size, c.Query("q"), int16(status), c.Query("tag"))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -106,6 +106,34 @@ func (h *PostHandler) Update(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": p})
 }
 
+type setStatusReq struct {
+	Publish bool `json:"publish"`
+}
+
+// SetStatus 管理端快捷发布/下架：只改状态，不需要提交全文
+func (h *PostHandler) SetStatus(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "非法 ID"})
+		return
+	}
+	var req setStatusReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	p, err := h.Svc.SetStatus(id, req.Publish)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "文章不存在"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": p})
+}
+
 func (h *PostHandler) Delete(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
 	if err != nil {
@@ -117,4 +145,65 @@ func (h *PostHandler) Delete(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+// ---- 回收站 ----
+
+// TrashList 回收站列表（仅已软删除文章）
+func (h *PostHandler) TrashList(c *gin.Context) {
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	size, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
+	posts, total, err := h.Svc.TrashList(page, size, c.Query("q"))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": posts, "total": total, "page": page, "page_size": size})
+}
+
+// Restore 从回收站恢复
+func (h *PostHandler) Restore(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "非法 ID"})
+		return
+	}
+	p, err := h.Svc.Restore(id)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "文章不存在"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": p})
+}
+
+// Purge 永久删除回收站中的文章
+func (h *PostHandler) Purge(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "非法 ID"})
+		return
+	}
+	if err := h.Svc.Purge(id); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "文章不存在"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+// PurgeAll 清空回收站
+func (h *PostHandler) PurgeAll(c *gin.Context) {
+	n, err := h.Svc.PurgeAllTrash()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true, "deleted": n})
 }

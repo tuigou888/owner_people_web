@@ -116,22 +116,39 @@ GET    /api/v1/posts/:slug            文章详情（阅读数 +1）
 GET    /api/v1/posts/:slug/comments   已审核评论
 POST   /api/v1/posts/:slug/comments   提交评论（限流 1/分钟/IP）
 GET    /api/v1/search?q=              全文搜索
+GET    /api/v1/site/overview          站点概览（统计 + 最新文章）
+GET    /api/v1/site/settings          站点设置（标题/副标题/描述/页脚/评论开关）
 ```
 
 **管理端（JWT）**
 
 ```
 POST   /api/v1/admin/login              登录换取 JWT
-GET    /api/v1/admin/posts              全量列表（含草稿，可搜索）
+GET    /api/v1/admin/posts              全量列表（含草稿，可搜索，?q= 搜标题 ?tag= 按标签筛）
 POST   /api/v1/admin/posts              新建
 GET    /api/v1/admin/posts/:id          详情
 PUT    /api/v1/admin/posts/:id          更新
-DELETE /api/v1/admin/posts/:id          删除
+PUT    /api/v1/admin/posts/:id/status   快速发布 / 下架（{"publish":true|false}）
+DELETE /api/v1/admin/posts/:id          移入回收站（软删除）
+GET    /api/v1/admin/trash/posts        回收站列表（?q= 搜标题）
+POST   /api/v1/admin/posts/:id/restore  从回收站恢复
+DELETE /api/v1/admin/posts/:id/purge    永久删除（清关联 + 评论）
+DELETE /api/v1/admin/trash              清空回收站
+GET    /api/v1/admin/tags               标签列表（含每标签引用文章数）
+POST   /api/v1/admin/tags               新建标签（重名返回 409）
+DELETE /api/v1/admin/tags/:id           删除标签（同时从文章摘除）
 POST   /api/v1/admin/upload/presign     图片预签名直传
-GET    /api/v1/admin/comments           评论列表（按状态筛选）
+GET    /api/v1/admin/uploads            媒体库列举（posts/ 前缀，最新在前）
+DELETE /api/v1/admin/uploads?key=       媒体库删除对象
+GET    /api/v1/admin/comments           评论列表（按状态筛选，?q= 搜作者/邮箱/内容，带文章标题）
+GET    /api/v1/admin/comments/counts    各状态评论计数
 PUT    /api/v1/admin/comments/:id/status 审核（1 通过 / 2 拒绝）
+POST   /api/v1/admin/comments/batch/status 批量审核（{"ids":[],"status":1|2}）
+POST   /api/v1/admin/comments/batch/delete 批量删除（{"ids":[]}）
 DELETE /api/v1/admin/comments/:id       删除评论
-GET    /api/v1/admin/stats/overview     统计看板
+GET    /api/v1/admin/stats/overview     统计看板（含回收站计数）
+GET    /api/v1/admin/settings           读取站点设置
+PUT    /api/v1/admin/settings           保存站点设置（部分更新，白名单键）
 ```
 
 ## 生产部署（宝塔面板）

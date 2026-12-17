@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 // 文章状态
 const (
@@ -29,6 +33,8 @@ type Post struct {
 	Tags        []Tag      `gorm:"many2many:post_tags" json:"tags"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
+	// 软删除：非空表示文章在回收站，默认查询自动过滤，回收站用 Unscoped 查询
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"deleted_at"`
 }
 
 type Tag struct {
@@ -71,4 +77,11 @@ type ViewDaily struct {
 	Day    string `gorm:"size:10;uniqueIndex:idx_view_day_post;not null" json:"day"`
 	PostID uint64 `gorm:"uniqueIndex:idx_view_day_post;not null" json:"post_id"`
 	Count  int64  `gorm:"default:0" json:"count"`
+}
+
+// SiteSetting 站点设置键值对（管理端「站点设置」页读写，读者端读取公开字段）
+type SiteSetting struct {
+	Key       string    `gorm:"primaryKey;size:64" json:"key"`
+	Value     string    `gorm:"type:text" json:"value"`
+	UpdatedAt time.Time `json:"updated_at"`
 }

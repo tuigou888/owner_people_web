@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{ slug: string }>()
 const api = useApi()
+// 站点设置：comments_enabled 为 "0" 时隐藏评论表单并拒绝新评论
+const { commentsEnabled } = useSiteSettings()
 
 // 不 await：SSR 期间自动填充，客户端导航时异步补齐
 const { data: resp } = useAsyncData(
@@ -96,7 +98,7 @@ async function submit() {
       </div>
     </div>
 
-    <form class="comment-form" @submit.prevent="submit">
+    <form v-if="commentsEnabled" class="comment-form" @submit.prevent="submit">
       <p v-if="replyTo" class="replying">
         回复 @{{ replyTo.name }}
         <span class="reply-btn" @click="cancelReply">（取消）</span>
@@ -110,5 +112,6 @@ async function submit() {
       <p v-if="done" class="comment-ok">已提交，审核通过后展示。</p>
       <button :disabled="sending">{{ sending ? '提交中…' : '发表评论' }}</button>
     </form>
+    <p v-else class="comment-off">评论已关闭</p>
   </section>
 </template>

@@ -36,17 +36,36 @@ func (h *CommentHandler) Submit(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"data": cm, "message": "已提交，审核通过后展示"})
 }
 
-// 管理端：全量列表，status=-1 全部
+// 管理端：全量列表，status=-1 全部，q 关键词搜索
 func (h *CommentHandler) AdminList(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	size, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
 	status, _ := strconv.Atoi(c.DefaultQuery("status", "-1"))
-	cs, total, err := h.Svc.AdminList(page, size, int16(status))
+	cs, total, err := h.Svc.AdminList(page, size, int16(status), c.Query("q"))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": cs, "total": total, "page": page, "page_size": size})
+}
+
+// 管理端：各状态评论计数（页签角标）
+func (h *CommentHandler) AdminCounts(c *gin.Context) {
+	counts, err := h.Svc.AdminCounts()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	var total int64
+	for _, n := range counts {
+		total += n
+	}
+	c.JSON(http.StatusOK, gin.H{"data": map[string]int64{
+		"pending":  counts[0],
+		"approved": counts[1],
+		"rejected": counts[2],
+		"total":    total,
+	}})
 }
 
 type reviewReq struct {
@@ -70,6 +89,45 @@ func (h *CommentHandler) Review(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+type batchIDsReq struct {
+	IDs []uint64 `json:"ids" binding:"required"`
+}
+
+type batchReviewReq struct {
+	IDs    []uint64 `json:"ids" binding:"required"`
+	Status int16    `json:"status" binding:"required,oneof=1 2"`
+}
+
+// 管理端：批量审核（通过 / 拒绝）
+func (h *CommentHandler) BatchReview(c *gin.Context) {
+	var req batchReviewReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "参数错误"})
+		return
+	}
+	n, err := h.Svc.ReviewMany(req.IDs, req.Status)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true, "affected": n})
+}
+
+// 管理端：批量删除
+func (h *CommentHandler) BatchDelete(c *gin.Context) {
+	var req batchIDsReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "参数错误"})
+		return
+	}
+	n, err := h.Svc.DeleteMany(req.IDs)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true, "affected": n})
 }
 
 func (h *CommentHandler) Delete(c *gin.Context) {

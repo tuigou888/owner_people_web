@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 
@@ -32,4 +33,37 @@ func (h *UploadHandler) Presign(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"key": key, "upload_url": uploadURL, "public_url": publicURL})
+}
+
+// List 管理端媒体库：列举已上传对象（按上传时间倒序，最新在前）
+func (h *UploadHandler) List(c *gin.Context) {
+	if h.Store == nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "对象存储未启用"})
+		return
+	}
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "200"))
+	objs, err := h.Store.ListObjects(c.Request.Context(), limit)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": objs, "total": len(objs)})
+}
+
+// Delete 管理端媒体库：按 key 删除对象（仅限 posts/ 前缀）
+func (h *UploadHandler) Delete(c *gin.Context) {
+	if h.Store == nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "对象存储未启用"})
+		return
+	}
+	key := c.Query("key")
+	if key == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "缺少 key 参数"})
+		return
+	}
+	if err := h.Store.RemoveObject(c.Request.Context(), key); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true})
 }

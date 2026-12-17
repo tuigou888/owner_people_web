@@ -1,0 +1,23 @@
+export interface SiteSettings {
+  site_title: string
+  site_tagline: string
+  site_description: string
+  site_footer: string
+  comments_enabled: string
+}
+
+/**
+ * 站点设置：来自管理端「站点设置」页，通过 /api/v1/site/settings 公开读取。
+ * 使用固定 key 的 useAsyncData，SSR 期间请求一次后随 payload 复用。
+ */
+export function useSiteSettings() {
+  const api = useApi()
+  const { data } = useAsyncData(
+    'site-settings',
+    () => api<{ data: SiteSettings }>('/api/v1/site/settings'),
+    { default: () => null },
+  )
+  const settings = computed<SiteSettings | null>(() => data.value?.data ?? null)
+  const commentsEnabled = computed(() => settings.value?.comments_enabled !== '0')
+  return { settings, commentsEnabled }
+}

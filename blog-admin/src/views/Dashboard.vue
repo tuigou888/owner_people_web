@@ -61,14 +61,14 @@ onMounted(load)
           tone="accent"
           label="文章总数"
           :value="fmt(data.posts.total)"
-          :hint="`已发布 ${data.posts.published} · 草稿 ${data.posts.draft}`"
+          :hint="`已发布 ${data.posts.published} · 草稿 ${data.posts.draft}${data.posts.trash ? ` · 回收站 ${data.posts.trash}` : ''}`"
         />
         <StatCard
           icon="ChatDotRound"
           tone="aqua"
           label="评论总数"
           :value="fmt(data.comments.total)"
-          :hint="data.comments.pending > 0 ? `${data.comments.pending} 条待审核` : '暂无待审核'"
+          :hint="`待审核 ${data.comments.pending ?? 0} · 已拒绝 ${data.comments.rejected ?? 0}`"
         />
         <StatCard
           icon="View"

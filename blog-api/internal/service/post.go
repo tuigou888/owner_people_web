@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/microcosm-cc/bluemonday"
+	"gorm.io/gorm"
 
 	"blog-api/internal/cache"
 	"blog-api/internal/model"
@@ -16,10 +17,11 @@ import (
 )
 
 type PostService struct {
-	Repo   *repository.PostRepository
-	Search *search.Client
-	Cache  *cache.Cache
-	Stats  *StatsService
+	Repo    *repository.PostRepository
+	TagRepo *repository.TagRepository
+	Search  *search.Client
+	Cache   *cache.Cache
+	Stats   *StatsService
 }
 
 const postCacheKeyPrefix = "blog:post:"
@@ -152,14 +154,73 @@ func (s *PostService) Create(in CreatePostInput) (*model.Post, error) {
 	return p, nil
 }
 
-func (s *PostService) AdminList(page, pageSize int, q string, status int16) ([]model.Post, int64, error) {
+func (s *PostService) AdminList(page, pageSize int, q string, status int16, tag string) ([]model.Post, int64, error) {
 	if page < 1 {
 		page = 1
 	}
 	if pageSize < 1 || pageSize > 50 {
 		pageSize = 10
 	}
-	return s.Repo.ListAll(page, pageSize, q, status)
+	return s.Repo.ListAll(page, pageSize, q, status, tag)
+}
+
+// SetStatus 管理端快捷发布/下架：只改状态，不动正文（首次发布时补记发布时间）
+func (s *PostService) SetStatus(id uint64, publish bool) (*model.Post, error) {
+	p, err := s.Repo.GetByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if publish {
+		p.Status = model.PostStatusPublished
+		if p.PublishedAt == nil {
+			now := time.Now()
+			p.PublishedAt = &now
+		}
+	} else {
+		p.Status = model.PostStatusDraft
+	}
+	if err := s.Repo.UpdatePost(p); err != nil {
+		return nil, err
+	}
+	s.syncSearch(p, publish)
+	s.invalidate(p.Slug)
+	return p, nil
+}
+
+// AdminTags 标签列表（含引用文章数）
+func (s *PostService) AdminTags() ([]repository.TagWithCount, error) {
+	return s.TagRepo.ListWithCounts()
+}
+
+// CreateTag 管理端新建标签：名称去首尾空白，空名/超长拒绝，重名返回 ErrTagExists
+func (s *PostService) CreateTag(name string) (*model.Tag, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, errors.New("标签名称不能为空")
+	}
+	if len([]rune(name)) > 64 {
+		return nil, errors.New("标签名称不能超过 64 个字符")
+	}
+	return s.TagRepo.Create(name)
+}
+
+// DeleteTag 删除标签：先记录受影响文章的 slug 用于缓存失效，再清理关联并删除
+func (s *PostService) DeleteTag(id uint64) error {
+	slugs, err := s.TagRepo.SlugsByTag(id)
+	if err != nil {
+		return err
+	}
+	if err := s.TagRepo.Delete(id); err != nil {
+		return err
+	}
+	if s.Cache != nil {
+		ctx := context.Background()
+		for _, slug := range slugs {
+			s.Cache.Del(ctx, postCacheKeyPrefix+slug)
+		}
+		s.Cache.BumpListVersion(ctx)
+	}
+	return nil
 }
 
 func (s *PostService) AdminGet(id uint64) (*model.Post, error) {
@@ -222,4 +283,69 @@ func (s *PostService) Delete(id uint64) error {
 	}
 	s.invalidate(p.Slug)
 	return nil
+}
+
+// TrashList 回收站列表
+func (s *PostService) TrashList(page, pageSize int, q string) ([]model.Post, int64, error) {
+	if page < 1 {
+		page = 1
+	}
+	if pageSize < 1 || pageSize > 50 {
+		pageSize = 10
+	}
+	return s.Repo.ListTrash(page, pageSize, q)
+}
+
+// Restore 从回收站恢复文章；恢复后若仍为已发布状态，重新写入搜索索引
+func (s *PostService) Restore(id uint64) (*model.Post, error) {
+	p, err := s.Repo.GetIncludingDeleted(id)
+	if err != nil {
+		return nil, err
+	}
+	if !p.DeletedAt.Valid {
+		return p, nil // 不在回收站，幂等返回
+	}
+	if err := s.Repo.Restore(id); err != nil {
+		return nil, err
+	}
+	p.DeletedAt = gorm.DeletedAt{}
+	s.syncSearch(p, p.Status == model.PostStatusPublished)
+	s.invalidate(p.Slug)
+	return p, nil
+}
+
+// Purge 永久删除回收站中的文章：清理关联后从数据库彻底删除，并失效缓存和搜索索引
+func (s *PostService) Purge(id uint64) error {
+	p, err := s.Repo.GetIncludingDeleted(id)
+	if err != nil {
+		return err
+	}
+	if s.Search != nil {
+		s.Search.DeletePost(id)
+	}
+	if err := s.Repo.Purge(id); err != nil {
+		return err
+	}
+	s.invalidate(p.Slug)
+	return nil
+}
+
+// PurgeAllTrash 清空回收站：逐篇永久删除并失效缓存，返回删除数量
+func (s *PostService) PurgeAllTrash() (int, error) {
+	posts, _, err := s.Repo.ListTrash(1, 1000, "")
+	if err != nil {
+		return 0, err
+	}
+	count := 0
+	for i := range posts {
+		if err := s.Repo.Purge(posts[i].ID); err != nil {
+			return count, err
+		}
+		if s.Search != nil {
+			s.Search.DeletePost(posts[i].ID)
+		}
+		s.invalidate(posts[i].Slug)
+		count++
+	}
+	return count, nil
 }

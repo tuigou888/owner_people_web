@@ -48,7 +48,7 @@ func main() {
 	// 开发期用 AutoMigrate；生产环境建议改用 migrations/ 下的受控 SQL 迁移
 	if err := db.AutoMigrate(
 		&model.Post{}, &model.Tag{}, &model.Comment{}, &model.User{}, &model.ViewLog{},
-		&model.ViewDaily{},
+		&model.ViewDaily{}, &model.SiteSetting{},
 	); err != nil {
 		log.Fatalf("数据库迁移失败: %v", err)
 	}

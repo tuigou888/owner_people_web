@@ -1,6 +1,22 @@
 <script setup lang="ts">
 const kw = ref('')
 const { theme, toggle } = useTheme()
+const { settings } = useSiteSettings()
+
+const siteTitle = computed(() => settings.value?.site_title || '贾晓宸的技术博客')
+const footerText = computed(() => settings.value?.site_footer || 'Nuxt 3 + Gin + PostgreSQL')
+
+useHead(() => ({
+  titleTemplate: (t?: string) => (t ? `${t} · ${siteTitle.value}` : siteTitle.value),
+  meta: [
+    {
+      name: 'description',
+      content:
+        settings.value?.site_description ||
+        '贾晓宸的个人技术博客，记录 AI 工程、安全研究与量化策略。',
+    },
+  ],
+}))
 
 function goSearch() {
   const k = kw.value.trim()
@@ -50,7 +66,7 @@ function goSearch() {
 
     <footer class="site-footer">
       <div class="footer-inner">
-        © {{ new Date().getFullYear() }} 贾晓宸 · Nuxt 3 + Gin + PostgreSQL
+        © {{ new Date().getFullYear() }} 贾晓宸 · {{ footerText }}
       </div>
     </footer>
   </div>
