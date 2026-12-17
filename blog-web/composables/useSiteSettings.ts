@@ -4,6 +4,15 @@ export interface SiteSettings {
   site_description: string
   site_footer: string
   comments_enabled: string
+  icp?: string
+  site_started_at?: string
+  // 首页「能力线」「在做的系统」板块（JSON 字符串）
+  skills_title?: string
+  skills_desc?: string
+  capabilities?: string
+  projects_title?: string
+  projects_desc?: string
+  projects?: string
 }
 
 /**

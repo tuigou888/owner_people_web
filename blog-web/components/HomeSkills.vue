@@ -1,29 +1,6 @@
 <script setup lang="ts">
-const skills = [  {
-    index: '01',
-    title: 'AI 工程',
-    desc: '大模型应用落地：提示工程、检索增强、数据流水线，把模型能力封装成稳定服务。',
-    tags: ['LLM 应用', 'RAG', '数据流水线', 'Python / Go'],
-  },
-  {
-    index: '02',
-    title: '网络安全',
-    desc: 'Web 攻防与比赛实战：漏洞复现、加固脚本、流量回放，习惯从攻击者视角反推防御。',
-    tags: ['CTF / AWD', 'Web 安全', '流量分析', '加固脚本'],
-  },
-  {
-    index: '03',
-    title: '算法研究',
-    desc: '量化策略与启发式优化：形态识别、回测框架、群智能算法改进与实验验证。',
-    tags: ['量化回测', '形态识别', 'BWO 优化', '论文复现'],
-  },
-  {
-    index: '04',
-    title: '全栈交付',
-    desc: '从数据到界面完整交付：接口设计、缓存与搜索、容器编排与长期运维。',
-    tags: ['Go / Gin', 'Vue / Nuxt', 'PostgreSQL', 'Docker'],
-  },
-]
+// 内容来自站点设置（管理端「首页内容」可配置），读取失败时使用内置默认值
+const { capabilities: skills, skillsTitle, skillsDesc } = useHomeShowcase()
 
 // 光标跟随的高光位置，纯装饰；不改变任何布局
 function track(e: MouseEvent) {
@@ -39,20 +16,20 @@ function track(e: MouseEvent) {
     <div class="wrap">
       <header class="sec-head">
         <p class="sec-label"><span>▮</span> <span class="no">02</span> CAPABILITY</p>
-        <h2 class="sec-title">四条能力线</h2>
-        <p class="sec-desc">不是罗列技能点，而是我正在持续投入、并能交付产出的方向。</p>
+        <h2 class="sec-title">{{ skillsTitle }}</h2>
+        <p class="sec-desc">{{ skillsDesc }}</p>
       </header>
 
       <div class="grid">
         <article
           v-for="(s, i) in skills"
-          :key="s.index"
+          :key="i"
           v-reveal
           class="card"
           :style="{ transitionDelay: `${i * 70}ms` }"
           @mousemove="track"
         >
-          <span class="idx">{{ s.index }}</span>
+          <span class="idx">{{ String(i + 1).padStart(2, '0') }}</span>
           <h3>{{ s.title }}</h3>
           <p class="desc">{{ s.desc }}</p>
           <ul class="tags">

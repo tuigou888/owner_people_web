@@ -201,7 +201,7 @@ blog/
 | POST | `/api/v1/posts/:slug/comments` | 提交评论（蜜罐 + 限流） |
 | GET | `/api/v1/search?q=` | 全文搜索，返回高亮片段 |
 | GET | `/api/v1/site/overview` | 站点概览（统计 + 最新文章） |
-| GET | `/api/v1/site/settings` | 站点设置（标题/副标题/描述/页脚/备案号/建站时间/评论开关） |
+| GET | `/api/v1/site/settings` | 站点设置（标题/副标题/描述/页脚/备案号/建站时间/评论开关/首页板块配置） |
 
 **管理端（JWT）**
 

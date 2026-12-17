@@ -14,6 +14,7 @@ const router = createRouter({
         { path: 'posts', component: () => import('../views/PostList.vue'), meta: { title: '文章管理', icon: 'Document' } },
         { path: 'posts/new', component: () => import('../views/PostEdit.vue'), meta: { title: '写文章', activeMenu: '/posts' } },
         { path: 'posts/:id/edit', component: () => import('../views/PostEdit.vue'), meta: { title: '编辑文章', activeMenu: '/posts' } },
+        { path: 'home-content', component: () => import('../views/HomeContent.vue'), meta: { title: '首页内容', icon: 'HomeFilled' } },
         { path: 'tags', component: () => import('../views/TagList.vue'), meta: { title: '标签管理', icon: 'PriceTag' } },
         { path: 'comments', component: () => import('../views/CommentList.vue'), meta: { title: '评论管理', icon: 'ChatDotRound' } },
         { path: 'media', component: () => import('../views/MediaLibrary.vue'), meta: { title: '媒体库', icon: 'Picture' } },

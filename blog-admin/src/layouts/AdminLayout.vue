@@ -20,11 +20,12 @@ function toggleSidebar() {
 const nav = [
   { path: '/dashboard', label: '数据看板', icon: 'Odometer', no: '01' },
   { path: '/posts', label: '文章管理', icon: 'Document', no: '02' },
-  { path: '/tags', label: '标签管理', icon: 'PriceTag', no: '03' },
-  { path: '/comments', label: '评论管理', icon: 'ChatDotRound', no: '04' },
-  { path: '/media', label: '媒体库', icon: 'Picture', no: '05' },
-  { path: '/trash', label: '回收站', icon: 'Delete', no: '06' },
-  { path: '/settings', label: '站点设置', icon: 'Setting', no: '07' },
+  { path: '/home-content', label: '首页内容', icon: 'HomeFilled', no: '03' },
+  { path: '/tags', label: '标签管理', icon: 'PriceTag', no: '04' },
+  { path: '/comments', label: '评论管理', icon: 'ChatDotRound', no: '05' },
+  { path: '/media', label: '媒体库', icon: 'Picture', no: '06' },
+  { path: '/trash', label: '回收站', icon: 'Delete', no: '07' },
+  { path: '/settings', label: '站点设置', icon: 'Setting', no: '08' },
 ]
 
 // 当前高亮的菜单：编辑页通过 activeMenu 归到「文章管理」

@@ -1,39 +1,6 @@
 <script setup lang="ts">
-// 全部来自本机真实项目目录，不编造指标
-const projects = [
-  {
-    index: '01',
-    name: '公考 AI 分析平台',
-    kicker: 'Go · 数据采集 · 岗位匹配 · LLM 解读',
-    desc: '抓取并结构化历年职位与报考数据，做岗位竞争度分析，再由大模型生成可读的选岗建议。',
-    tags: ['Go', '数据清洗', 'LLM 应用'],
-    span: 'wide',
-  },
-  {
-    index: '02',
-    name: '缠论量化引擎',
-    kicker: 'Python · 笔段划分 · 回测 · 选股',
-    desc: '把缠论的笔、线段、中枢规则代码化，输出可回测的信号序列。',
-    tags: ['量化', '形态识别'],
-    span: 'narrow',
-  },
-  {
-    index: '03',
-    name: 'bittrend 行情面板',
-    kicker: 'Vue · 实时行情 · 趋势可视化',
-    desc: '前后端分离的行情趋势面板，聚合多周期数据做趋势对照。',
-    tags: ['Vue', '可视化'],
-    span: 'narrow',
-  },
-  {
-    index: '04',
-    name: '仓储管理系统',
-    kicker: '全栈 · 入库出库 · 库存盘点',
-    desc: '覆盖入库、出库、盘点与库存预警的完整业务闭环，权限与操作留痕齐全。',
-    tags: ['业务系统', '权限'],
-    span: 'wide',
-  },
-]
+// 内容来自站点设置（管理端「首页内容」可配置），读取失败时使用内置默认值
+const { projects, projectsTitle, projectsDesc } = useHomeShowcase()
 </script>
 
 <template>
@@ -41,21 +8,21 @@ const projects = [
     <div class="wrap">
       <header class="sec-head">
         <p class="sec-label"><span>▮</span> <span class="no">03</span> SELECTED WORK</p>
-        <h2 class="sec-title">在做的系统</h2>
-        <p class="sec-desc">挑四个有代表性的：一个用模型做决策，一个用规则抓形态，一个解决数据呈现，一个跑通业务闭环。</p>
+        <h2 class="sec-title">{{ projectsTitle }}</h2>
+        <p class="sec-desc">{{ projectsDesc }}</p>
       </header>
 
       <div class="grid">
         <article
           v-for="(p, i) in projects"
-          :key="p.index"
+          :key="i"
           v-reveal
           class="card"
           :class="p.span"
           :style="{ transitionDelay: `${i * 60}ms` }"
         >
           <div class="head">
-            <span class="idx">{{ p.index }}</span>
+            <span class="idx">{{ String(i + 1).padStart(2, '0') }}</span>
             <ul class="tags">
               <li v-for="t in p.tags" :key="t">{{ t }}</li>
             </ul>
