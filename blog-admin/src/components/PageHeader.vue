@@ -8,6 +8,7 @@ defineProps<{
 <template>
   <div class="page-header">
     <div class="ph-text">
+      <p class="ph-label"><span>▮</span> ADMIN_CONSOLE</p>
       <h1 class="ph-title">{{ title }}</h1>
       <p v-if="desc" class="ph-desc">{{ desc }}</p>
     </div>
@@ -27,32 +28,37 @@ defineProps<{
   flex-wrap: wrap;
 }
 
+/* 与读者端 sec-label 一致的系统标签：粉色竖块 + 等宽字母 */
+.ph-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: var(--faint);
+}
+
+.ph-label span {
+  color: var(--pink);
+}
+
 .ph-title {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #f4f6fa;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--fg-strong);
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-/* 标题前的荧光竖条，呼应侧边栏激活态 */
-.ph-title::before {
-  content: '';
-  width: 4px;
-  height: 20px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #c6f24e, #4ff0d0);
-  box-shadow: 0 0 12px 1px rgba(198, 242, 78, 0.5);
-}
-
 .ph-desc {
   margin: 7px 0 0;
   font-size: 13.5px;
-  color: #8b93a5;
-  padding-left: 14px;
+  color: var(--muted);
 }
 
 .ph-actions {

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useTheme } from '../composables/useTheme'
+import { siteUrl } from '../site'
 
 const route = useRoute()
-const router = useRouter()
 const auth = useAuthStore()
+const { theme, toggle } = useTheme()
 
 // 侧边栏折叠状态持久化，刷新后保持
 const collapsed = ref(localStorage.getItem('admin-sidebar-collapsed') === '1')
@@ -16,9 +18,9 @@ function toggleSidebar() {
 
 // 主导航：icon 名称对应全局注册的 Element Plus 图标组件
 const nav = [
-  { path: '/dashboard', label: '数据看板', icon: 'Odometer' },
-  { path: '/posts', label: '文章管理', icon: 'Document' },
-  { path: '/comments', label: '评论管理', icon: 'ChatDotRound' },
+  { path: '/dashboard', label: '数据看板', icon: 'Odometer', no: '01' },
+  { path: '/posts', label: '文章管理', icon: 'Document', no: '02' },
+  { path: '/comments', label: '评论管理', icon: 'ChatDotRound', no: '03' },
 ]
 
 // 当前高亮的菜单：编辑页通过 activeMenu 归到「文章管理」
@@ -37,22 +39,24 @@ function handleCommand(cmd: string) {
   if (cmd === 'logout') auth.logout()
   else if (cmd === 'site') window.open(siteUrl, '_blank')
 }
-
-// 读者端地址：管理端部署在 /admin/ 子路径时，读者端在同源根路径
-const siteUrl = import.meta.env.VITE_SITE_URL || '/'
 </script>
 
 <template>
   <div class="admin-root" :class="{ 'is-collapsed': collapsed }">
+    <!-- 网格氛围层：与读者端 AppBackground 的静态底纹保持一致 -->
+    <div class="bg-grid" aria-hidden="true" />
+
     <!-- ===== 侧边栏 ===== -->
     <aside class="sidebar">
       <div class="sidebar-brand">
         <router-link to="/dashboard" class="brand-mark">
-          <span class="brand-logo">JC</span>
-          <span v-show="!collapsed" class="brand-text">
-            <strong>贾晓宸</strong>
-            <em>管理后台</em>
+          <span class="brand-word">
+            <template v-if="!collapsed">
+              贾晓宸<span class="brand-dot">.</span>
+            </template>
+            <template v-else>贾<span class="brand-dot">.</span></template>
           </span>
+          <span v-show="!collapsed" class="brand-sub">ADMIN_CONSOLE</span>
         </router-link>
       </div>
 
@@ -65,6 +69,7 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
           :class="{ active: activePath === item.path }"
           :title="collapsed ? item.label : undefined"
         >
+          <span class="nav-no" v-show="!collapsed">{{ item.no }}</span>
           <span class="nav-icon">
             <el-icon><component :is="item.icon" /></el-icon>
           </span>
@@ -95,7 +100,7 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
     <div class="admin-main">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="collapse-btn" :title="collapsed ? '展开侧栏' : '收起侧栏'" @click="toggleSidebar">
+          <button class="icon-btn" :title="collapsed ? '展开侧栏' : '收起侧栏'" @click="toggleSidebar">
             <el-icon><Expand v-if="collapsed" /><Fold v-else /></el-icon>
           </button>
           <el-breadcrumb separator="/" class="crumbs">
@@ -106,6 +111,22 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
         </div>
 
         <div class="topbar-right">
+          <button
+            class="icon-btn theme-toggle"
+            :title="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'"
+            :aria-label="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'"
+            @click="toggle"
+          >
+            <!-- 与读者端一致的日/月图标 -->
+            <svg v-if="theme === 'dark'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" />
+            </svg>
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+            </svg>
+          </button>
+
           <el-dropdown trigger="click" @command="handleCommand">
             <div class="user-chip">
               <span class="avatar">J</span>
@@ -135,25 +156,40 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
 
 <style scoped>
 .admin-root {
+  position: relative;
   display: flex;
   height: 100vh;
   overflow: hidden;
-  background:
-    radial-gradient(1100px 520px at 82% -10%, rgba(198, 242, 78, 0.07), transparent 60%),
-    radial-gradient(900px 480px at -8% 108%, rgba(79, 240, 208, 0.06), transparent 55%),
-    #05060a;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* 与读者端同款全屏细网格，径向渐隐 */
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 85% at 50% 40%, #000 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse 95% 85% at 50% 40%, #000 25%, transparent 78%);
 }
 
 /* ---------- 侧边栏 ---------- */
 .sidebar {
+  position: relative;
+  z-index: 20;
   flex: 0 0 var(--admin-sidebar-w);
   width: var(--admin-sidebar-w);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #0a0c12, #07090e);
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
-  transition: width 0.28s var(--admin-ease), flex-basis 0.28s var(--admin-ease);
-  z-index: 20;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  transition: width 0.28s var(--admin-ease), flex-basis 0.28s var(--admin-ease),
+    background-color 0.3s, border-color 0.3s;
 }
 
 .is-collapsed .sidebar {
@@ -165,50 +201,39 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   height: var(--admin-header-h);
   display: flex;
   align-items: center;
-  padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
 }
 
 .brand-mark {
   display: flex;
-  align-items: center;
-  gap: 11px;
-  color: inherit;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--fg);
   overflow: hidden;
-}
-
-.brand-logo {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 0.02em;
-  color: #0a0d05;
-  background: linear-gradient(135deg, #c6f24e, #4ff0d0);
-  box-shadow: 0 6px 18px -6px rgba(198, 242, 78, 0.55);
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
   white-space: nowrap;
 }
 
-.brand-text strong {
-  font-size: 15px;
-  color: #f4f6fa;
+.brand-mark:hover {
+  color: var(--fg);
 }
 
-.brand-text em {
-  font-style: normal;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: #8b93a5;
+.brand-word {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+/* 与读者端字标一致的小圆点 */
+.brand-dot {
+  color: var(--accent);
+}
+
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--faint);
 }
 
 .sidebar-nav {
@@ -224,11 +249,11 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   height: 44px;
   padding: 0 12px;
-  border-radius: 11px;
-  color: #b9c0ce;
+  border-radius: 0;
+  color: var(--fg-dim);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
@@ -236,21 +261,35 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
 }
 
 .nav-item:hover {
-  color: #eef1f6;
-  background: rgba(255, 255, 255, 0.045);
+  color: var(--fg);
+  background: var(--chip-bg);
+  text-decoration: none;
 }
 
 .nav-item.active {
-  color: #c6f24e;
-  background: rgba(198, 242, 78, 0.1);
+  color: var(--accent);
+  background: var(--accent-soft);
   font-weight: 600;
+}
+
+/* 菜单编号：等宽粉色，与读者端 sec-label 一致 */
+.nav-no {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--pink);
+  opacity: 0.85;
+}
+
+.nav-item.active .nav-no {
+  opacity: 1;
 }
 
 .nav-icon {
   flex: 0 0 20px;
   display: grid;
   place-items: center;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .nav-glow {
@@ -258,11 +297,11 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   left: -12px;
   top: 50%;
   transform: translateY(-50%);
-  width: 3px;
-  height: 20px;
-  border-radius: 0 3px 3px 0;
-  background: #c6f24e;
-  box-shadow: 0 0 12px 1px rgba(198, 242, 78, 0.7);
+  width: 2px;
+  height: 22px;
+  border-radius: 0;
+  background: var(--accent);
+  box-shadow: 0 0 12px 1px var(--accent-a60);
 }
 
 /* 折叠时隐藏文字、图标居中 */
@@ -271,37 +310,34 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   padding: 0;
 }
 
-.is-collapsed .nav-glow {
-  left: -12px;
-}
-
 .sidebar-foot {
   padding: 14px 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+/* 主按钮：读者端同款胶囊 + 发光 */
 .new-post-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 42px;
-  border-radius: 11px;
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  color: #0a0d05;
-  background: linear-gradient(135deg, #c6f24e, #aee03f);
-  box-shadow: 0 8px 22px -10px rgba(198, 242, 78, 0.7);
-  transition: all 0.2s var(--admin-ease);
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 10px 26px -10px var(--accent-a70);
+  transition: all 0.22s var(--admin-ease);
 }
 
 .new-post-btn:hover {
-  color: #0a0d05;
+  color: var(--accent-ink);
   transform: translateY(-1px);
-  box-shadow: 0 12px 26px -10px rgba(198, 242, 78, 0.85);
+  box-shadow: 0 14px 32px -10px var(--accent-a95);
 }
 
 .new-post-btn.is-icon {
@@ -316,21 +352,25 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   justify-content: center;
   gap: 7px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 999px;
   font-size: 13px;
-  color: #8b93a5;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--fg-dim);
+  border: 1px solid var(--ghost-border);
+  background: var(--ghost-bg);
   transition: all 0.2s var(--admin-ease);
 }
 
 .site-link:hover {
-  color: #4ff0d0;
-  border-color: rgba(79, 240, 208, 0.4);
-  background: rgba(79, 240, 208, 0.07);
+  color: var(--accent);
+  border-color: var(--accent-a60);
+  background: var(--accent-a08);
+  text-decoration: none;
 }
 
 /* ---------- 主区域 ---------- */
 .admin-main {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -344,9 +384,10 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   align-items: center;
   justify-content: space-between;
   padding: 0 22px;
-  background: rgba(8, 10, 15, 0.72);
+  background: var(--header-bg);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.3s, border-color 0.3s;
   z-index: 10;
 }
 
@@ -356,24 +397,36 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   gap: 14px;
 }
 
-.collapse-btn {
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.03);
-  color: #b9c0ce;
+  border: 1px solid var(--ghost-border);
+  border-radius: 50%;
+  background: var(--ghost-bg);
+  color: var(--fg-dim);
   cursor: pointer;
-  font-size: 17px;
-  transition: all 0.2s var(--admin-ease);
+  font-size: 16px;
+  transition: all 0.22s var(--admin-ease);
 }
 
-.collapse-btn:hover {
-  color: #c6f24e;
-  border-color: rgba(198, 242, 78, 0.4);
-  background: rgba(198, 242, 78, 0.08);
+.icon-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-a08);
+}
+
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+  display: block;
 }
 
 .crumbs {
@@ -381,11 +434,19 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
 }
 
 .crumbs :deep(.el-breadcrumb__inner) {
-  color: #8b93a5;
+  color: var(--muted);
+}
+
+.crumbs :deep(.el-breadcrumb__inner:hover) {
+  color: var(--accent);
+}
+
+.crumbs :deep(.el-breadcrumb__separator) {
+  color: var(--faint);
 }
 
 .crumbs :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
-  color: #eef1f6;
+  color: var(--fg);
   font-weight: 600;
 }
 
@@ -393,41 +454,41 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 5px 10px 5px 6px;
+  padding: 4px 10px 4px 5px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ghost-border);
+  background: var(--ghost-bg);
   cursor: pointer;
-  transition: all 0.2s var(--admin-ease);
+  transition: all 0.22s var(--admin-ease);
   outline: none;
 }
 
 .user-chip:hover {
-  border-color: rgba(198, 242, 78, 0.4);
-  background: rgba(198, 242, 78, 0.07);
+  border-color: var(--accent-a60);
+  background: var(--accent-a08);
 }
 
 .avatar {
-  width: 28px;
-  height: 28px;
+  width: 27px;
+  height: 27px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  color: #0a0d05;
-  background: linear-gradient(135deg, #c6f24e, #4ff0d0);
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 
 .user-name {
   font-size: 13.5px;
-  color: #eef1f6;
+  color: var(--fg);
   font-weight: 500;
 }
 
 .caret {
   font-size: 12px;
-  color: #8b93a5;
+  color: var(--muted);
 }
 
 .content {
@@ -443,8 +504,9 @@ const siteUrl = import.meta.env.VITE_SITE_URL || '/'
     width: var(--admin-sidebar-w-collapsed);
   }
 
-  .sidebar .brand-text,
+  .sidebar .brand-sub,
   .sidebar .nav-label,
+  .sidebar .nav-no,
   .sidebar .site-link,
   .sidebar .new-post-btn span {
     display: none;

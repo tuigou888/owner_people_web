@@ -1,0 +1,177 @@
+/* 共享设计令牌：与读者端 blog-web/assets/css/main.css 顶部的 :root 区块
+   同名同值（双端同源，修改时两处同步）。
+   深色=赛博朋克；:root[data-theme="light"]=朱砂宣纸，管理端同样支持切换。 */
+:root {
+  color-scheme: dark;
+
+  --bg: #05060a;
+  --bg-soft: #080a0f;
+  --bg-elev: #0a0c12;
+  --card: #0a0c12;
+  --field: #0d1018;
+
+  --fg: #eef1f6;
+  --fg-strong: #f4f6fa;
+  --fg-dim: #b9c0ce;
+  --muted: #8b93a5;
+  --faint: #6d7484;
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --accent: #c6f24e;
+  --accent-ink: #0a0d05;
+  --accent-soft: rgba(198, 242, 78, 0.12);
+  --aqua: #4ff0d0;
+  --danger: #ff6b6b;
+
+  /* 主页装饰层 */
+  --grid-line: rgba(255, 255, 255, 0.085);
+  --grid-floor-line: rgba(198, 242, 78, 0.14);
+  --vignette: rgba(5, 6, 10, 0.78);
+  --blob-a: rgba(198, 242, 78, 0.42);
+  --blob-b: rgba(79, 240, 208, 0.34);
+  --glass-bg: rgba(9, 11, 16, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-bar: rgba(255, 255, 255, 0.02);
+  --glass-highlight: rgba(255, 255, 255, 0.05);
+  --orb-ring-dim: rgba(255, 255, 255, 0.12);
+  --terminal-out: #7f879a;
+  --code-fg: #d7e6a8;
+  --pre-fg: #cfd6e2;
+  --chip-bg: rgba(255, 255, 255, 0.05);
+  --card-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+  --ghost-fg: #e6ebf3;
+  --ghost-border: rgba(255, 255, 255, 0.18);
+  --ghost-bg: rgba(255, 255, 255, 0.03);
+  --heading-stroke: rgba(198, 242, 78, 0.85);
+  --shadow-strong: 0 40px 90px -40px rgba(0, 0, 0, 0.95);
+  --header-bg: rgba(5, 6, 10, 0.82);
+
+  /* 全站统一背景（AppBackground） */
+  --bg-glow-a: rgba(198, 242, 78, 0.2);
+  --bg-glow-b: rgba(79, 240, 208, 0.15);
+  --blob-c: rgba(255, 45, 120, 0.26);
+  --horizon-glow: rgba(198, 242, 78, 0.18);
+  --pink: #ff2d78;
+  --beam: rgba(79, 240, 208, 0.055);
+  --scanline: rgba(0, 0, 0, 0.16);
+
+  /* 选中文字：深色底用亮字，浅色底用暗字，保证复制时也能看清 */
+  --selection-bg: rgba(198, 242, 78, 0.34);
+  --selection-fg: #f8fceb;
+
+  /* 主色/辅色透明度通道：交互态统一引用，浅色主题自动切到朱砂/黛青 */
+  --accent-a04: rgba(198, 242, 78, 0.045);
+  --accent-a08: rgba(198, 242, 78, 0.08);
+  --accent-a10: rgba(198, 242, 78, 0.1);
+  --accent-a12: rgba(198, 242, 78, 0.12);
+  --accent-a16: rgba(198, 242, 78, 0.16);
+  --accent-a25: rgba(198, 242, 78, 0.25);
+  --accent-a32: rgba(198, 242, 78, 0.32);
+  --accent-a40: rgba(198, 242, 78, 0.4);
+  --accent-a45: rgba(198, 242, 78, 0.45);
+  --accent-a50: rgba(198, 242, 78, 0.5);
+  --accent-a55: rgba(198, 242, 78, 0.55);
+  --accent-a60: rgba(198, 242, 78, 0.6);
+  --accent-a70: rgba(198, 242, 78, 0.7);
+  --accent-a80: rgba(198, 242, 78, 0.8);
+  --accent-a95: rgba(198, 242, 78, 0.95);
+  --aqua-a12: rgba(79, 240, 208, 0.12);
+  --aqua-a20: rgba(79, 240, 208, 0.2);
+  --aqua-a32: rgba(79, 240, 208, 0.32);
+  --scroll-thumb: rgba(255, 255, 255, 0.14);
+
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  /* 赛博朋克改版：切角尺寸与故障层强度（浅色主题自动减弱） */
+  --corner-cut: 14px;
+  --corner-cut-sm: 10px;
+  --glitch-soft: 0.85;
+}
+
+/* 浅色「朱砂宣纸」主题：宣纸暖白底 + 朱砂红主色 + 黛青辅色，结构不变 */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f6f1e6;
+  --bg-soft: #fbf7ee;
+  --bg-elev: #fffdf6;
+  --card: #fffdf6;
+  --field: #f0e9d8;
+
+  --fg: #2e2822;
+  --fg-strong: #1f1a14;
+  --fg-dim: #4d453a;
+  --muted: #6f6555;
+  --faint: #8d8271;
+
+  --border: rgba(46, 40, 34, 0.14);
+  --border-strong: rgba(46, 40, 34, 0.22);
+
+  /* 朱砂 #b23a2e / 黛青 #2f6b84 */
+  --accent: #b23a2e;
+  --accent-ink: #fbf3e8;
+  --accent-soft: rgba(178, 58, 46, 0.1);
+  --aqua: #2f6b84;
+  --danger: #d4380d;
+
+  --grid-line: rgba(46, 40, 34, 0.08);
+  --grid-floor-line: rgba(178, 58, 46, 0.12);
+  --vignette: rgba(246, 241, 230, 0.72);
+  --blob-a: rgba(178, 58, 46, 0.22);
+  --blob-b: rgba(47, 107, 132, 0.18);
+  --glass-bg: rgba(251, 247, 238, 0.88);
+  --glass-border: rgba(46, 40, 34, 0.1);
+  --glass-bar: rgba(46, 40, 34, 0.03);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --orb-ring-dim: rgba(46, 40, 34, 0.16);
+  --terminal-out: #6f6555;
+  --code-fg: #8a3324;
+  --pre-fg: #3a332a;
+  --chip-bg: rgba(46, 40, 34, 0.06);
+  --card-grad: linear-gradient(180deg, rgba(178, 58, 46, 0.03), rgba(46, 40, 34, 0.012));
+  --ghost-fg: #2e2822;
+  --ghost-border: rgba(46, 40, 34, 0.2);
+  --ghost-bg: rgba(46, 40, 34, 0.03);
+  --heading-stroke: rgba(178, 58, 46, 0.6);
+  --shadow-strong: 0 30px 70px -44px rgba(46, 40, 34, 0.45);
+  --header-bg: rgba(246, 241, 230, 0.85);
+
+  /* 全站统一背景（AppBackground）：宣纸上的朱砂/黛青/洒金氛围 */
+  --bg-glow-a: rgba(178, 58, 46, 0.14);
+  --bg-glow-b: rgba(47, 107, 132, 0.12);
+  --blob-c: rgba(176, 141, 87, 0.2);
+  --horizon-glow: rgba(178, 58, 46, 0.12);
+  --pink: #b08d57;
+  --beam: rgba(47, 107, 132, 0.05);
+  --scanline: rgba(46, 40, 34, 0.05);
+
+  --selection-bg: rgba(178, 58, 46, 0.26);
+  --selection-fg: #fbf3e8;
+
+  --accent-a04: rgba(178, 58, 46, 0.06);
+  --accent-a08: rgba(178, 58, 46, 0.09);
+  --accent-a10: rgba(178, 58, 46, 0.1);
+  --accent-a12: rgba(178, 58, 46, 0.12);
+  --accent-a16: rgba(178, 58, 46, 0.16);
+  --accent-a25: rgba(178, 58, 46, 0.22);
+  --accent-a32: rgba(178, 58, 46, 0.3);
+  --accent-a40: rgba(178, 58, 46, 0.35);
+  --accent-a45: rgba(178, 58, 46, 0.38);
+  --accent-a50: rgba(178, 58, 46, 0.45);
+  --accent-a55: rgba(178, 58, 46, 0.5);
+  --accent-a60: rgba(178, 58, 46, 0.55);
+  --accent-a70: rgba(178, 58, 46, 0.3);
+  --accent-a80: rgba(178, 58, 46, 0.35);
+  --accent-a95: rgba(178, 58, 46, 0.45);
+  --aqua-a12: rgba(47, 107, 132, 0.12);
+  --aqua-a20: rgba(47, 107, 132, 0.2);
+  --aqua-a32: rgba(47, 107, 132, 0.32);
+  --scroll-thumb: rgba(46, 40, 34, 0.18);
+
+  /* 宣纸主题：切角保留（朱砂印章质感），故障层几乎隐去 */
+  --corner-cut: 12px;
+  --corner-cut-sm: 8px;
+  --glitch-soft: 0.12;
+}

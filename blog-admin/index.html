@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#05060a" />
   <title>博客管理端</title>
+  <script>
+    // 首帧前同步读取主题（与读者端共用 blog-theme 键），避免浅色用户看到深色闪一下
+    (function () {
+      try {
+        var light = localStorage.getItem('blog-theme') === 'light'
+        var el = document.documentElement
+        el.dataset.theme = light ? 'light' : 'dark'
+        el.classList.toggle('dark', !light)
+      } catch (e) {}
+    })()
+  </script>
 </head>
 <body>
   <div id="app"></div>

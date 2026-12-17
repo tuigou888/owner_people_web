@@ -1,4 +1,4 @@
-/* 全局基础重置：管理端固定为暗色品牌主题 */
+/* 全局基础重置：颜色全部来自 tokens.css 的双主题变量 */
 * {
   box-sizing: border-box;
 }
@@ -13,23 +13,29 @@ body {
   margin: 0;
   font-family: 'SF Pro Text', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
     system-ui, sans-serif;
-  background: #05060a;
-  color: #eef1f6;
+  background: var(--bg);
+  color: var(--fg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.3s, color 0.3s;
 }
 
 a {
-  color: #c6f24e;
+  color: var(--accent);
   text-decoration: none;
   transition: color 0.2s;
 }
 
 a:hover {
-  color: #d3f76e;
+  color: var(--accent-a80);
 }
 
 /* 数字使用等宽字形，统计看板对齐更整齐 */
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* 等宽系统标签（与读者端 // LABEL 风格一致） */
+.mono {
+  font-family: var(--mono);
 }

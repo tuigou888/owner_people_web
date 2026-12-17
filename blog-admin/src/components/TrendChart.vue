@@ -62,13 +62,14 @@ const gridLines = computed(() => {
     aria-label="近 7 天访问趋势"
   >
     <defs>
+      <!-- 颜色引用主题变量，深浅主题自动随 CSS 变量切换 -->
       <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#c6f24e" stop-opacity="0.34" />
-        <stop offset="100%" stop-color="#c6f24e" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
       </linearGradient>
       <linearGradient id="trendLine" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#4ff0d0" />
-        <stop offset="100%" stop-color="#c6f24e" />
+        <stop offset="0%" stop-color="var(--aqua)" />
+        <stop offset="100%" stop-color="var(--accent)" />
       </linearGradient>
     </defs>
 
@@ -104,31 +105,31 @@ const gridLines = computed(() => {
 }
 
 .grid line {
-  stroke: rgba(255, 255, 255, 0.07);
+  stroke: var(--border);
   stroke-width: 1;
   stroke-dasharray: 4 5;
 }
 
 .grid text {
-  fill: #6d7484;
+  fill: var(--faint);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .dot {
-  fill: #05060a;
-  stroke: #c6f24e;
+  fill: var(--bg);
+  stroke: var(--accent);
   stroke-width: 2.5;
   transition: r 0.15s;
 }
 
 .pt:hover .dot {
   r: 6.5;
-  filter: drop-shadow(0 0 6px rgba(198, 242, 78, 0.8));
+  filter: drop-shadow(0 0 6px var(--accent-a80));
 }
 
 .xlab {
-  fill: #8b93a5;
+  fill: var(--muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }

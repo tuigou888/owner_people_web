@@ -18,7 +18,7 @@ const statusTabs = [
 ]
 
 // 头像用作者名首字母，配一组稳定的柔和色
-const avatarColors = ['#c6f24e', '#4ff0d0', '#ff2d78', '#e6a23c', '#7c9bff', '#f08a5d']
+const avatarColors = ['var(--accent)', 'var(--aqua)', 'var(--pink)', '#e6a23c', '#7c9bff', '#f08a5d']
 function avatarColor(name: string) {
   let sum = 0
   for (const ch of name || '?') sum += ch.charCodeAt(0)
@@ -203,8 +203,9 @@ onMounted(() => {
   display: inline-flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0;
+  background: var(--glass-bar);
+  border: 1px solid var(--border);
 }
 
 .status-tab {
@@ -213,25 +214,25 @@ onMounted(() => {
   gap: 7px;
   border: none;
   background: transparent;
-  color: #8b93a5;
+  color: var(--muted);
   font-size: 13.5px;
   font-weight: 500;
   padding: 7px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
   transition: all 0.2s var(--admin-ease);
   font-family: inherit;
 }
 
 .status-tab:hover {
-  color: #eef1f6;
+  color: var(--fg);
 }
 
 .status-tab.active {
-  color: #0a0d05;
-  background: linear-gradient(135deg, #c6f24e, #aee03f);
+  color: var(--accent-ink);
+  background: var(--accent);
   font-weight: 600;
-  box-shadow: 0 4px 14px -6px rgba(198, 242, 78, 0.6);
+  box-shadow: 0 4px 14px -6px var(--accent-a60);
 }
 
 .tab-badge {
@@ -243,13 +244,13 @@ onMounted(() => {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: #ff2d78;
+  background: var(--pink);
   color: #fff;
 }
 
 .status-tab.active .tab-badge {
-  background: #0a0d05;
-  color: #c6f24e;
+  background: var(--accent-ink);
+  color: var(--accent);
 }
 
 /* 评论流 */
@@ -268,7 +269,7 @@ onMounted(() => {
 }
 
 .comment-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--accent-a32);
   transform: translateY(-1px);
 }
 
@@ -278,10 +279,18 @@ onMounted(() => {
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut-sm) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut-sm)),
+    calc(100% - var(--corner-cut-sm)) 100%,
+    0 100%,
+    0 var(--corner-cut-sm)
+  );
   font-size: 16px;
   font-weight: 700;
-  color: #0a0d05;
+  color: var(--accent-ink);
 }
 
 .c-body {
@@ -306,12 +315,12 @@ onMounted(() => {
 
 .c-author strong {
   font-size: 14px;
-  color: #eef1f6;
+  color: var(--fg);
 }
 
 .c-email {
   font-size: 12px;
-  color: #6d7484;
+  color: var(--faint);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -322,7 +331,9 @@ onMounted(() => {
   font-size: 11.5px;
   font-weight: 600;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 0;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
 }
 
 .c-status.pending {
@@ -331,20 +342,20 @@ onMounted(() => {
 }
 
 .c-status.approved {
-  color: #4ff0d0;
-  background: rgba(79, 240, 208, 0.14);
+  color: var(--aqua);
+  background: var(--aqua-a12);
 }
 
 .c-status.rejected {
-  color: #ff6b6b;
-  background: rgba(255, 107, 107, 0.14);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
 }
 
 .c-content {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.65;
-  color: #b9c0ce;
+  color: var(--fg-dim);
   word-break: break-word;
 }
 
@@ -362,11 +373,11 @@ onMounted(() => {
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .c-reply {
-  color: #4ff0d0;
+  color: var(--aqua);
 }
 
 .c-actions {

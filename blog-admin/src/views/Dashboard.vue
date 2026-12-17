@@ -87,7 +87,7 @@ onMounted(load)
       </div>
 
       <!-- 访问趋势 -->
-      <section class="panel">
+      <section class="panel glass-panel">
         <div class="panel-head">
           <div>
             <h3>近 7 天访问趋势</h3>
@@ -100,7 +100,7 @@ onMounted(load)
 
       <!-- 底部两栏：热门文章 + 待审核评论 -->
       <div class="bottom-grid">
-        <section class="panel">
+        <section class="panel glass-panel">
           <div class="panel-head">
             <div>
               <h3>热门文章 Top 10</h3>
@@ -123,7 +123,7 @@ onMounted(load)
           <el-empty v-else description="暂无已发布文章" :image-size="72" />
         </section>
 
-        <section class="panel">
+        <section class="panel glass-panel">
           <div class="panel-head">
             <div>
               <h3>待审核评论</h3>
@@ -181,13 +181,13 @@ onMounted(load)
   margin: 0;
   font-size: 15.5px;
   font-weight: 650;
-  color: #eef1f6;
+  color: var(--fg);
 }
 
 .panel-sub {
   margin: 5px 0 0;
   font-size: 12.5px;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .legend {
@@ -195,25 +195,25 @@ onMounted(load)
   align-items: center;
   gap: 7px;
   font-size: 12.5px;
-  color: #8b93a5;
+  color: var(--muted);
 }
 
 .legend .dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #4ff0d0, #c6f24e);
+  background: linear-gradient(135deg, var(--aqua), var(--accent));
 }
 
 .more {
   font-size: 13px;
-  color: #8b93a5;
+  color: var(--muted);
   white-space: nowrap;
   transition: color 0.2s;
 }
 
 .more:hover {
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 .bottom-grid {
@@ -237,7 +237,7 @@ onMounted(load)
   align-items: center;
   gap: 13px;
   padding: 11px 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  border-bottom: 1px solid var(--border);
 }
 
 .rank-row:last-child {
@@ -249,23 +249,23 @@ onMounted(load)
   height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 7px;
+  border-radius: 0;
   font-size: 12px;
   font-weight: 700;
-  color: #8b93a5;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  background: var(--chip-bg);
   font-variant-numeric: tabular-nums;
 }
 
 .rank-no.top {
-  color: #0a0d05;
-  background: linear-gradient(135deg, #c6f24e, #4ff0d0);
+  color: var(--accent-ink);
+  background: linear-gradient(135deg, var(--accent), var(--aqua));
 }
 
 .rank-title {
   flex: 1;
   min-width: 0;
-  color: #d7dce6;
+  color: var(--fg-dim);
   font-size: 13.5px;
   white-space: nowrap;
   overflow: hidden;
@@ -274,7 +274,7 @@ onMounted(load)
 }
 
 .rank-title:hover {
-  color: #c6f24e;
+  color: var(--accent);
 }
 
 .rank-views {
@@ -282,7 +282,7 @@ onMounted(load)
   align-items: center;
   gap: 5px;
   font-size: 12.5px;
-  color: #8b93a5;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -298,9 +298,9 @@ onMounted(load)
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: var(--admin-radius-sm);
-  background: rgba(255, 255, 255, 0.028);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0;
+  background: var(--glass-bar);
+  border: 1px solid var(--border);
 }
 
 .pending-main {
@@ -317,18 +317,18 @@ onMounted(load)
 
 .pending-top strong {
   font-size: 13px;
-  color: #eef1f6;
+  color: var(--fg);
 }
 
 .pending-time {
   font-size: 11.5px;
-  color: #6d7484;
+  color: var(--faint);
 }
 
 .pending-text {
   margin: 0;
   font-size: 12.5px;
-  color: #8b93a5;
+  color: var(--muted);
   line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
