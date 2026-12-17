@@ -10,15 +10,6 @@ interface Capability {
   tags: string[]
 }
 
-interface Project {
-  name: string
-  kicker: string
-  desc: string
-  tags: string[]
-  span: 'wide' | 'narrow'
-  github: string
-}
-
 const loading = ref(false)
 const saving = ref(false)
 const loaded = ref(false)
@@ -26,17 +17,13 @@ const loaded = ref(false)
 const form = reactive({
   skills_title: '',
   skills_desc: '',
-  projects_title: '',
-  projects_desc: '',
   capabilities: [] as Capability[],
-  projects: [] as Project[],
 })
 
-// 标签候选：两表里已经用过的标签去重后作为下拉建议
+// 标签候选：本板块内已用过的标签去重后作为下拉建议
 const tagSuggestions = computed(() => {
   const set = new Set<string>()
   for (const c of form.capabilities) c.tags.forEach((t) => t && set.add(t))
-  for (const p of form.projects) p.tags.forEach((t) => t && set.add(t))
   return [...set]
 })
 
@@ -57,20 +44,10 @@ async function load() {
     const d = res.data ?? {}
     form.skills_title = d.skills_title ?? ''
     form.skills_desc = d.skills_desc ?? ''
-    form.projects_title = d.projects_title ?? ''
-    form.projects_desc = d.projects_desc ?? ''
     form.capabilities = parseArray<Capability>(d.capabilities, []).map((c) => ({
       title: c.title ?? '',
       desc: c.desc ?? '',
       tags: Array.isArray(c.tags) ? [...c.tags] : [],
-    }))
-    form.projects = parseArray<Project>(d.projects, []).map((p) => ({
-      name: p.name ?? '',
-      kicker: p.kicker ?? '',
-      desc: p.desc ?? '',
-      tags: Array.isArray(p.tags) ? [...p.tags] : [],
-      span: p.span === 'wide' ? 'wide' : 'narrow',
-      github: p.github ?? '',
     }))
     loaded.value = true
   } finally {
@@ -78,7 +55,6 @@ async function load() {
   }
 }
 
-/* ---------------- 能力线增删与排序 ---------------- */
 function addCapability() {
   form.capabilities.push({ title: '', desc: '', tags: [] })
 }
@@ -94,37 +70,14 @@ function moveCapability(i: number, dir: -1 | 1) {
   form.capabilities.splice(j, 0, item)
 }
 
-/* ---------------- 项目增删与排序 ---------------- */
-function addProject() {
-  form.projects.push({ name: '', kicker: '', desc: '', tags: [], span: 'narrow', github: '' })
-}
-
-function removeProject(i: number) {
-  form.projects.splice(i, 1)
-}
-
-function moveProject(i: number, dir: -1 | 1) {
-  const j = i + dir
-  if (j < 0 || j >= form.projects.length) return
-  const [item] = form.projects.splice(i, 1)
-  form.projects.splice(j, 0, item)
-}
-
 function pad(i: number) {
   return String(i + 1).padStart(2, '0')
 }
 
-/* ---------------- 保存 ---------------- */
 async function save() {
   for (let i = 0; i < form.capabilities.length; i++) {
     if (!form.capabilities[i].title.trim()) {
       ElMessage.warning(`第 ${i + 1} 条能力线标题不能为空`)
-      return
-    }
-  }
-  for (let i = 0; i < form.projects.length; i++) {
-    if (!form.projects[i].name.trim()) {
-      ElMessage.warning(`第 ${i + 1} 个系统名称不能为空`)
       return
     }
   }
@@ -133,12 +86,9 @@ async function save() {
     await api.put('/api/v1/admin/settings', {
       skills_title: form.skills_title,
       skills_desc: form.skills_desc,
-      projects_title: form.projects_title,
-      projects_desc: form.projects_desc,
       capabilities: JSON.stringify(form.capabilities),
-      projects: JSON.stringify(form.projects),
     })
-    ElMessage.success('首页内容已保存')
+    ElMessage.success('能力线配置已保存')
   } finally {
     saving.value = false
   }
@@ -152,8 +102,8 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="home-content">
-    <PageHeader title="首页内容" desc="配置首页「能力线」与「在做的系统」板块，保存后读者端即时生效">
+  <div class="capability-config">
+    <PageHeader title="能力线" desc="配置首页「能力线」板块（标题、描述与条目），保存后读者端即时生效">
       <template #actions>
         <el-button :disabled="saving || !loaded" @click="reset">还原</el-button>
         <el-button type="primary" :loading="saving" :disabled="!loaded" @click="save">
@@ -163,7 +113,6 @@ onMounted(load)
     </PageHeader>
 
     <div v-loading="loading" class="settings-body">
-      <!-- 能力线 -->
       <section class="set-panel glass-panel">
         <h3 class="set-title"><el-icon><TrendCharts /></el-icon> 能力线板块</h3>
 
@@ -244,111 +193,12 @@ onMounted(load)
           <el-icon><Plus /></el-icon>&nbsp;添加能力线
         </el-button>
       </section>
-
-      <!-- 在做的系统 -->
-      <section class="set-panel glass-panel">
-        <h3 class="set-title"><el-icon><Grid /></el-icon> 在做的系统板块</h3>
-
-        <div class="head-fields">
-          <label class="field">
-            <span class="field-label">板块标题</span>
-            <el-input v-model="form.projects_title" maxlength="80" placeholder="例如：在做的系统" />
-          </label>
-          <label class="field">
-            <span class="field-label">板块描述</span>
-            <el-input v-model="form.projects_desc" maxlength="500" placeholder="显示在板块标题下方的一句话" />
-          </label>
-        </div>
-
-        <div class="item-list">
-          <div v-for="(item, i) in form.projects" :key="i" class="item-card">
-            <div class="item-head">
-              <span class="item-no mono">SYSTEM / {{ pad(i) }}</span>
-              <div class="item-actions">
-                <button class="mini-btn" title="上移" :disabled="i === 0" @click="moveProject(i, -1)">
-                  <el-icon><ArrowUp /></el-icon>
-                </button>
-                <button
-                  class="mini-btn"
-                  title="下移"
-                  :disabled="i === form.projects.length - 1"
-                  @click="moveProject(i, 1)"
-                >
-                  <el-icon><ArrowDown /></el-icon>
-                </button>
-                <button class="mini-btn danger" title="删除系统" @click="removeProject(i)">
-                  <el-icon><Delete /></el-icon>
-                </button>
-              </div>
-            </div>
-
-            <div class="item-fields">
-              <label class="field">
-                <span class="field-label">名称</span>
-                <el-input v-model="item.name" maxlength="100" placeholder="例如：公考 AI 分析平台" />
-              </label>
-              <label class="field">
-                <span class="field-label">卡片宽度</span>
-                <el-select v-model="item.span" style="width: 100%">
-                  <el-option label="宽卡片（占两列）" value="wide" />
-                  <el-option label="窄卡片（占一列）" value="narrow" />
-                </el-select>
-              </label>
-            </div>
-
-            <label class="field">
-              <span class="field-label">副标题（技术栈 / 关键词）</span>
-              <el-input v-model="item.kicker" maxlength="160" placeholder="例如：Go · 数据采集 · 岗位匹配 · LLM 解读" />
-            </label>
-
-            <label class="field">
-              <span class="field-label">GitHub 链接</span>
-              <el-input
-                v-model="item.github"
-                clearable
-                placeholder="https://github.com/yourname/repo（可选，填写后卡片可点击跳转）"
-              />
-            </label>
-
-            <label class="field">
-              <span class="field-label">标签</span>
-              <el-select
-                v-model="item.tags"
-                multiple
-                filterable
-                allow-create
-                default-first-option
-                placeholder="输入后回车添加"
-                style="width: 100%"
-              >
-                <el-option v-for="t in tagSuggestions" :key="t" :label="t" :value="t" />
-              </el-select>
-            </label>
-
-            <label class="field desc-field">
-              <span class="field-label">描述</span>
-              <el-input
-                v-model="item.desc"
-                type="textarea"
-                :rows="2"
-                maxlength="600"
-                show-word-limit
-                placeholder="一句话介绍这个系统做了什么"
-              />
-            </label>
-          </div>
-        </div>
-
-        <el-button class="add-btn" plain :disabled="form.projects.length >= 20" @click="addProject">
-          <el-icon><Plus /></el-icon>&nbsp;添加系统
-        </el-button>
-      </section>
     </div>
   </div>
 </template>
 
 <style scoped>
-.home-content {
+.capability-config {
   max-width: 900px;
   margin: 0 auto;
 }
@@ -379,12 +229,6 @@ onMounted(load)
   font-size: 17px;
 }
 
-.head-fields {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
-}
-
 .field {
   display: block;
   margin-bottom: 14px;
@@ -402,7 +246,6 @@ onMounted(load)
   font-weight: 500;
 }
 
-/* 条目卡片 */
 .item-list {
   display: flex;
   flex-direction: column;

@@ -162,7 +162,7 @@ blog/
 │   ├── composables/          useApi（SSR/CSR 双地址）、useTheme（主题记忆）
 │   └── assets/css/main.css   全站设计变量（深浅主题都在这一个文件里换值）
 ├── blog-admin/               Vue 3 管理端
-│   ├── src/                  登录、文章/标签/评论/媒体/回收站、站点设置、数据看板
+│   ├── src/                  登录、文章/标签/评论/媒体/回收站、能力线/在做的系统配置、站点设置、数据看板
 │   └── vite.config.ts        base 前缀与 API 地址注入
 ├── docs/                     文档中心内容（Markdown，构建期打包进镜像）
 └── README.md                 仓库门面：快速开始 + 文档索引
