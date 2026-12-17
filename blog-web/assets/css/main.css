@@ -327,17 +327,38 @@ h4 {
 }
 
 .post-card {
+  position: relative;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  padding: 18px 20px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut)),
+    calc(100% - var(--corner-cut)) 100%,
+    0 100%,
+    0 var(--corner-cut)
+  );
+  background: var(--card-grad);
+  padding: 22px 24px;
   margin-bottom: 14px;
-  transition: border-color 0.3s, transform 0.3s;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.post-card::after {
+  content: '//';
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--faint);
+  opacity: 0.6;
 }
 
 .post-card:hover {
   border-color: var(--accent-a32);
   transform: translateY(-2px);
+  box-shadow: 0 0 24px var(--accent-a16), inset 0 0 24px var(--accent-a04);
 }
 
 .post-card .title {
@@ -361,11 +382,13 @@ h4 {
 }
 
 .meta .tag {
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 1px 10px;
+  border: 1px solid var(--accent-a16);
+  border-radius: 0;
+  padding: 1px 9px;
   margin-left: 8px;
-  font-size: 12px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--accent);
 }
 
 .summary {
@@ -441,9 +464,18 @@ h4 {
 }
 
 .prose pre {
+  position: relative;
   background: var(--field);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut-sm) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut-sm)),
+    calc(100% - var(--corner-cut-sm)) 100%,
+    0 100%,
+    0 var(--corner-cut-sm)
+  );
   padding: 16px 18px;
   overflow: auto;
   color: var(--pre-fg);
@@ -464,7 +496,8 @@ h4 {
 
 .prose img {
   max-width: 100%;
-  border-radius: 8px;
+  border-radius: 0;
+  border: 1px solid var(--border);
 }
 
 .prose ul,
@@ -501,9 +534,18 @@ h4 {
 
 .comment {
   margin: 16px 0;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 0;
+  background: var(--card-grad);
+  clip-path: polygon(
+    var(--corner-cut-sm) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut-sm)),
+    calc(100% - var(--corner-cut-sm)) 100%,
+    0 100%,
+    0 var(--corner-cut-sm)
+  );
 }
 
 .comment .head {
@@ -549,9 +591,9 @@ h4 {
 .comment-form input,
 .comment-form textarea {
   font: inherit;
-  padding: 9px 12px;
+  padding: 10px 13px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--field);
   color: var(--fg);
   width: 100%;
@@ -577,9 +619,9 @@ h4 {
 
 .comment-form button {
   align-self: flex-start;
-  padding: 9px 22px;
+  padding: 10px 24px;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
   cursor: pointer;
@@ -661,9 +703,9 @@ h4 {
 .search-form input {
   flex: 1;
   font: inherit;
-  padding: 10px 14px;
+  padding: 11px 16px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--field);
   color: var(--fg);
   outline: none;
@@ -680,9 +722,9 @@ h4 {
 }
 
 .search-form button {
-  padding: 10px 22px;
+  padding: 10px 24px;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
   cursor: pointer;

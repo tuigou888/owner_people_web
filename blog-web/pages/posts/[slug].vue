@@ -11,6 +11,11 @@ const { data: resp } = await useAsyncData(
 
 const post = computed(() => resp.value?.data ?? null)
 
+// 客户端增强：渲染 Mermaid 图表与 KaTeX 公式（SSR 不受影响）
+const contentRef = ref<HTMLElement | null>(null)
+const { render } = useRichRender()
+onMounted(() => render(contentRef.value))
+
 if (!post.value) {
   throw createError({ statusCode: 404, statusMessage: '文章不存在', fatal: true })
 }
@@ -42,7 +47,7 @@ useHead(() => ({
     </header>
 
     <!-- content_html 为管理端生成的受信内容；M2 接入 DOMPurify 白名单过滤 -->
-    <div v-if="post.content_html" class="prose" v-html="post.content_html" />
+    <div v-if="post.content_html" ref="contentRef" class="prose" v-html="post.content_html" />
     <div v-else class="prose"><p>{{ post.content_md }}</p></div>
 
     <Comments :slug="post.slug" />

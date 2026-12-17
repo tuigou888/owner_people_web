@@ -40,20 +40,41 @@
 }
 
 .docs-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 22px 24px;
+  padding: 24px 26px;
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--card);
+  border-radius: 0;
+  clip-path: polygon(
+    var(--corner-cut) 0,
+    100% 0,
+    100% calc(100% - var(--corner-cut)),
+    calc(100% - var(--corner-cut)) 100%,
+    0 100%,
+    0 var(--corner-cut)
+  );
+  background: var(--card-grad);
   color: var(--fg);
-  transition: border-color 0.25s, transform 0.25s, background 0.25s;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.docs-card::after {
+  content: '//';
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--faint);
+  opacity: 0.6;
 }
 
 .docs-card:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-a32);
   transform: translateY(-2px);
+  box-shadow: 0 0 24px var(--accent-a16), inset 0 0 24px var(--accent-a04);
   text-decoration: none;
 }
 
@@ -190,6 +211,11 @@
 .docs-article .prose h2,
 .docs-article .prose h3 {
   scroll-margin-top: 84px;
+}
+
+.docs-article .prose h2 {
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
 }
 
 @media (max-width: 900px) {
