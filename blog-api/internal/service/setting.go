@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -24,7 +25,8 @@ type Project struct {
 	Kicker string   `json:"kicker"`
 	Desc   string   `json:"desc"`
 	Tags   []string `json:"tags"`
-	Span   string   `json:"span"` // wide 宽卡片 / narrow 窄卡片
+	Span   string   `json:"span"`   // wide 宽卡片 / narrow 窄卡片
+	Github string   `json:"github"` // GitHub 仓库链接，空表示不显示入口
 }
 
 var defaultCapabilities = []Capability{
@@ -316,6 +318,22 @@ func normalizeProjects(raw string) (string, error) {
 		}
 		if it.Span != "wide" && it.Span != "narrow" {
 			return "", fmt.Errorf("第 %d 个系统布局只能是 wide 或 narrow", i+1)
+		}
+		it.Github = strings.TrimSpace(it.Github)
+		if it.Github != "" {
+			gh := it.Github
+			if !strings.HasPrefix(gh, "http://") && !strings.HasPrefix(gh, "https://") {
+				gh = "https://" + gh
+			}
+			if len([]rune(gh)) > 300 {
+				return "", fmt.Errorf("第 %d 个系统 GitHub 链接过长", i+1)
+			}
+			u, err := url.Parse(gh)
+			if err != nil || u.Host == "" || !strings.Contains(u.Host, ".") ||
+				(u.Scheme != "http" && u.Scheme != "https") {
+				return "", fmt.Errorf("第 %d 个系统 GitHub 链接格式不正确", i+1)
+			}
+			it.Github = gh
 		}
 		tags, err := normalizeTags(it.Tags)
 		if err != nil {

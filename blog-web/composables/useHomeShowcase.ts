@@ -10,6 +10,7 @@ export interface HomeProject {
   desc: string
   tags: string[]
   span: 'wide' | 'narrow'
+  github: string
 }
 
 // 配置缺失或解析失败时的兜底内容（与后端默认值保持一致）
@@ -43,6 +44,7 @@ export const defaultProjects: HomeProject[] = [
     desc: '抓取并结构化历年职位与报考数据，做岗位竞争度分析，再由大模型生成可读的选岗建议。',
     tags: ['Go', '数据清洗', 'LLM 应用'],
     span: 'wide',
+    github: '',
   },
   {
     name: '缠论量化引擎',
@@ -50,6 +52,7 @@ export const defaultProjects: HomeProject[] = [
     desc: '把缠论的笔、线段、中枢规则代码化，输出可回测的信号序列。',
     tags: ['量化', '形态识别'],
     span: 'narrow',
+    github: '',
   },
   {
     name: 'bittrend 行情面板',
@@ -57,6 +60,7 @@ export const defaultProjects: HomeProject[] = [
     desc: '前后端分离的行情趋势面板，聚合多周期数据做趋势对照。',
     tags: ['Vue', '可视化'],
     span: 'narrow',
+    github: '',
   },
   {
     name: '仓储管理系统',
@@ -64,6 +68,7 @@ export const defaultProjects: HomeProject[] = [
     desc: '覆盖入库、出库、盘点与库存预警的完整业务闭环，权限与操作留痕齐全。',
     tags: ['业务系统', '权限'],
     span: 'wide',
+    github: '',
   },
 ]
 
@@ -107,6 +112,8 @@ export function useHomeShowcase() {
         desc: typeof p?.desc === 'string' ? p.desc : '',
         tags: Array.isArray(p?.tags) ? p.tags.filter((t) => typeof t === 'string' && t) : [],
         span: p?.span === 'wide' ? 'wide' : 'narrow',
+        github:
+          typeof p?.github === 'string' && /^https?:\/\//.test(p.github) ? p.github : '',
       }))
       .filter((p) => p.name)
   })

@@ -16,6 +16,7 @@ interface Project {
   desc: string
   tags: string[]
   span: 'wide' | 'narrow'
+  github: string
 }
 
 const loading = ref(false)
@@ -69,6 +70,7 @@ async function load() {
       desc: p.desc ?? '',
       tags: Array.isArray(p.tags) ? [...p.tags] : [],
       span: p.span === 'wide' ? 'wide' : 'narrow',
+      github: p.github ?? '',
     }))
     loaded.value = true
   } finally {
@@ -94,7 +96,7 @@ function moveCapability(i: number, dir: -1 | 1) {
 
 /* ---------------- 项目增删与排序 ---------------- */
 function addProject() {
-  form.projects.push({ name: '', kicker: '', desc: '', tags: [], span: 'narrow' })
+  form.projects.push({ name: '', kicker: '', desc: '', tags: [], span: 'narrow', github: '' })
 }
 
 function removeProject(i: number) {
@@ -297,6 +299,15 @@ onMounted(load)
             <label class="field">
               <span class="field-label">副标题（技术栈 / 关键词）</span>
               <el-input v-model="item.kicker" maxlength="160" placeholder="例如：Go · 数据采集 · 岗位匹配 · LLM 解读" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">GitHub 链接</span>
+              <el-input
+                v-model="item.github"
+                clearable
+                placeholder="https://github.com/yourname/repo（可选，填写后卡片可点击跳转）"
+              />
             </label>
 
             <label class="field">
