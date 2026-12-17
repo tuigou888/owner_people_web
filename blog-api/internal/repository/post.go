@@ -92,5 +92,9 @@ func (r *PostRepository) ReplaceTags(p *model.Post, tags []model.Tag) error {
 }
 
 func (r *PostRepository) Delete(id uint64) error {
+	// 先清理多对多关联行，避免删除文章时触发 post_tags 外键约束（fk_post_tags_post）
+	if err := r.DB.Exec("DELETE FROM post_tags WHERE post_id = ?", id).Error; err != nil {
+		return err
+	}
 	return r.DB.Delete(&model.Post{}, id).Error
 }
