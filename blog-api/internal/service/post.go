@@ -51,7 +51,17 @@ func (s *PostService) syncSearch(p *model.Post, published bool) {
 }
 
 // 白名单净化：管理端提交的 content_html 先过滤再落库
-var sanitizer = bluemonday.UGCPolicy()
+// 在 UGC 白名单基础上额外放行 class，以保留富内容标记（如管理端 Mermaid 占位 div.mermaid）。
+// 类名不含可执行脚本，风险低；如需更严格可移除 OnElements 行恢复纯 UGC 白名单。
+var sanitizer = func() *bluemonday.Policy {
+	p := bluemonday.UGCPolicy()
+	p.AllowAttrs("class").OnElements(
+		"div", "span", "p", "pre", "code", "a", "img",
+		"table", "thead", "tbody", "tr", "td", "th",
+		"ul", "ol", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6",
+	)
+	return p
+}()
 
 type CreatePostInput struct {
 	Title       string   `json:"title"`
