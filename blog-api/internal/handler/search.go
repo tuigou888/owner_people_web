@@ -23,7 +23,7 @@ func (h *SearchHandler) Search(c *gin.Context) {
 	}
 	hits, total, err := h.Client.SearchPosts(q, 20)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		respondServiceError(c, err, "", "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"q": q, "total": total, "data": hits})

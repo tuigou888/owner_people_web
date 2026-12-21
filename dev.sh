@@ -23,8 +23,11 @@ WEB_DIR="$ROOT/blog-web"
 ADMIN_DIR="$ROOT/blog-admin"
 
 API_URL="http://127.0.0.1:8080"
-WEB_URL="http://localhost:3000"
-ADMIN_URL="http://localhost:5173"
+# 端口可通过环境变量覆盖（如 3000 被其他项目占用时：WEB_PORT=3001 ./dev.sh）
+WEB_PORT="${WEB_PORT:-3000}"
+ADMIN_PORT="${ADMIN_PORT:-5173}"
+WEB_URL="http://localhost:${WEB_PORT}"
+ADMIN_URL="http://localhost:${ADMIN_PORT}"
 
 PIDFILE="${TMPDIR:-/tmp}/blog-dev-$(printf '%s' "$ROOT" | md5sum | cut -c1-8).pid"
 
@@ -43,7 +46,10 @@ die()  { printf '%s[fail]%s %s\n' "$C_ERR"  "$C_OFF" "$*" >&2; exit 1; }
 compose() { (cd "$API_DIR" && docker compose -f docker-compose.yml -f docker-compose.dev.yml "$@"); }
 
 http_ok()    { curl -fsS -m 3 -o /dev/null "$1" >/dev/null 2>&1; }
-api_up()     { http_ok "$API_URL/healthz"; }
+# 按服务身份探测（而非仅看端口是否有响应），避免把占用端口的其他项目误判为本项目服务
+api_up()     { curl -fsS -m 3 "$API_URL/healthz" 2>/dev/null | grep -q '"postgres":"ok"'; }
+web_up()     { curl -fsS -m 3 "$WEB_URL/" 2>/dev/null | grep -q 'id="__nuxt"'; }
+admin_up()   { curl -fsS -m 3 "$ADMIN_URL/" 2>/dev/null | grep -q '<title>博客管理端'; }
 port_busy()  { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 my_pgid()    { ps -o pgid= -p "$$" | tr -d '[:space:]'; }
 
@@ -161,21 +167,21 @@ start_services() {
   fi
 
   # 读者端
-  if http_ok "$WEB_URL/"; then
+  if web_up; then
     ok "读者端已在运行（$WEB_URL），跳过"
-  elif port_busy 3000; then
-    die "端口 3000 被占用且无页面响应，请先释放（lsof -i :3000）再重试"
+  elif port_busy "$WEB_PORT"; then
+    die "端口 ${WEB_PORT} 被其他服务占用（不是本博客读者端）；可指定空闲端口启动：WEB_PORT=3001 ./dev.sh"
   else
-    launch web "$C_OK" "$WEB_DIR" npm run dev
+    launch web "$C_OK" "$WEB_DIR" npm run dev -- --port "$WEB_PORT"
   fi
 
-  # 管理端
-  if http_ok "$ADMIN_URL/"; then
+  # 管理端（VITE_SITE_URL 让「查看站点」指向实际读者端地址）
+  if admin_up; then
     ok "管理端已在运行（$ADMIN_URL），跳过"
-  elif port_busy 5173; then
-    die "端口 5173 被占用且无页面响应，请先释放（lsof -i :5173）再重试"
+  elif port_busy "$ADMIN_PORT"; then
+    die "端口 ${ADMIN_PORT} 被其他服务占用（不是本项目管理端）；可指定空闲端口启动：ADMIN_PORT=5174 ./dev.sh"
   else
-    launch admin "$C_WARN" "$ADMIN_DIR" npm run dev
+    launch admin "$C_WARN" "$ADMIN_DIR" env VITE_SITE_URL="$WEB_URL" npm run dev -- --port "$ADMIN_PORT"
   fi
 }
 
@@ -263,17 +269,21 @@ cmd_check() {
   if api_up; then
     ok "API 正在运行: $API_URL"
   elif port_busy 8080; then
-    warn "端口 8080 被占用（但健康检查无响应）"
+    warn "端口 8080 被占用（但健康检查无响应或不是本项目 API）"
   else
     info "API 未启动（端口 8080 空闲）"
   fi
-  if http_ok "$WEB_URL/"; then
+  if web_up; then
     ok "读者端正在运行: $WEB_URL"
+  elif port_busy "$WEB_PORT"; then
+    warn "端口 ${WEB_PORT} 被其他服务占用（不是本博客读者端），可用 WEB_PORT=3001 ./dev.sh 指定端口"
   else
     info "读者端未启动"
   fi
-  if http_ok "$ADMIN_URL/"; then
+  if admin_up; then
     ok "管理端正在运行: $ADMIN_URL"
+  elif port_busy "$ADMIN_PORT"; then
+    warn "端口 ${ADMIN_PORT} 被其他服务占用（不是本项目管理端），可用 ADMIN_PORT=5174 ./dev.sh 指定端口"
   else
     info "管理端未启动"
   fi
@@ -292,8 +302,12 @@ cmd_check() {
 
 cmd_status() {
   if api_up; then ok "API    运行中  $API_URL"; else info "API    未运行"; fi
-  if http_ok "$WEB_URL/"; then ok "读者端 运行中  $WEB_URL"; else info "读者端 未运行"; fi
-  if http_ok "$ADMIN_URL/"; then ok "管理端 运行中  $ADMIN_URL"; else info "管理端 未运行"; fi
+  if web_up; then ok "读者端 运行中  $WEB_URL"
+  elif port_busy "$WEB_PORT"; then info "读者端 未运行（端口 ${WEB_PORT} 被其他服务占用）"
+  else info "读者端 未运行"; fi
+  if admin_up; then ok "管理端 运行中  $ADMIN_URL"
+  elif port_busy "$ADMIN_PORT"; then info "管理端 未运行（端口 ${ADMIN_PORT} 被其他服务占用）"
+  else info "管理端 未运行"; fi
   info "依赖容器："
   compose ps postgres redis meilisearch minio 2>/dev/null | sed 's/^/  /' || true
 }
@@ -311,6 +325,7 @@ usage() {
   help     显示本帮助
 
 已在运行的服务会自动跳过；Ctrl+C 停止本脚本启动的全部进程。
+端口被其他项目占用时可指定空闲端口：WEB_PORT=3001 ./dev.sh 或 ADMIN_PORT=5174 ./dev.sh
 详见 README.md「快速启动」。
 EOF
 }

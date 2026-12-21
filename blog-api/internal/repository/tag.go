@@ -13,6 +13,9 @@ type TagRepository struct{ DB *gorm.DB }
 // ErrTagExists 同名标签已存在（管理端新建时的业务错误）
 var ErrTagExists = errors.New("标签已存在")
 
+// ErrTagNotFound 标签不存在（管理端删除时）
+var ErrTagNotFound = errors.New("标签不存在")
+
 // TagWithCount 标签 + 引用它的文章数（管理端标签管理页展示用）
 type TagWithCount struct {
 	model.Tag
@@ -46,8 +49,15 @@ func (r *TagRepository) Create(name string) (*model.Tag, error) {
 	return t, nil
 }
 
-// Delete 删除标签并清理它与文章的关联行
+// Delete 删除标签并清理它与文章的关联行；标签不存在返回 ErrTagNotFound
 func (r *TagRepository) Delete(id uint64) error {
+	var t model.Tag
+	if err := r.DB.First(&t, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrTagNotFound
+		}
+		return err
+	}
 	if err := r.DB.Exec("DELETE FROM post_tags WHERE tag_id = ?", id).Error; err != nil {
 		return err
 	}

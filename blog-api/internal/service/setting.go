@@ -3,7 +3,6 @@ package service
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -205,26 +204,26 @@ func (s *SettingsService) Update(in map[string]string) (map[string]string, error
 	clean := make(map[string]string, len(in))
 	for k, v := range in {
 		if !allowedSettingKeys[k] {
-			return nil, errors.New("不支持的设置项: " + k)
+			return nil, bizErr("不支持的设置项: " + k)
 		}
 		v = strings.TrimSpace(v)
 		if len([]rune(v)) > 50000 {
-			return nil, errors.New("设置项内容过长: " + k)
+			return nil, bizErr("设置项内容过长: " + k)
 		}
 		switch k {
 		case "comments_enabled":
 			if v != "0" && v != "1" {
-				return nil, errors.New("comments_enabled 只能为 0 或 1")
+				return nil, bizErr("comments_enabled 只能为 0 或 1")
 			}
 		case "site_started_at":
 			if v != "" {
 				if _, err := time.Parse("2006-01-02", v); err != nil {
-					return nil, errors.New("site_started_at 必须为 YYYY-MM-DD 格式")
+					return nil, bizErr("site_started_at 必须为 YYYY-MM-DD 格式")
 				}
 			}
 		case "icp":
 			if len([]rune(v)) > 64 {
-				return nil, errors.New("备案号过长")
+				return nil, bizErr("备案号过长")
 			}
 		case "capabilities":
 			nv, err := normalizeCapabilities(v)
@@ -240,11 +239,11 @@ func (s *SettingsService) Update(in map[string]string) (map[string]string, error
 			v = nv
 		case "skills_title", "projects_title":
 			if len([]rune(v)) > 80 {
-				return nil, errors.New("板块标题不能超过 80 个字符")
+				return nil, bizErr("板块标题不能超过 80 个字符")
 			}
 		case "skills_desc", "projects_desc":
 			if len([]rune(v)) > 500 {
-				return nil, errors.New("板块描述不能超过 500 个字符")
+				return nil, bizErr("板块描述不能超过 500 个字符")
 			}
 		}
 		clean[k] = v
@@ -259,27 +258,27 @@ func (s *SettingsService) Update(in map[string]string) (map[string]string, error
 func normalizeCapabilities(raw string) (string, error) {
 	var items []Capability
 	if err := json.Unmarshal([]byte(raw), &items); err != nil {
-		return "", errors.New("能力线配置必须是 JSON 数组")
+		return "", bizErr("能力线配置必须是 JSON 数组")
 	}
 	if len(items) > 12 {
-		return "", errors.New("能力线最多 12 条")
+		return "", bizErr("能力线最多 12 条")
 	}
 	out := make([]Capability, 0, len(items))
 	for i, it := range items {
 		it.Title = strings.TrimSpace(it.Title)
 		it.Desc = strings.TrimSpace(it.Desc)
 		if it.Title == "" {
-			return "", fmt.Errorf("第 %d 条能力线标题不能为空", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 条能力线标题不能为空", i+1))
 		}
 		if len([]rune(it.Title)) > 60 {
-			return "", fmt.Errorf("第 %d 条能力线标题过长", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 条能力线标题过长", i+1))
 		}
 		if len([]rune(it.Desc)) > 600 {
-			return "", fmt.Errorf("第 %d 条能力线描述过长", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 条能力线描述过长", i+1))
 		}
 		tags, err := normalizeTags(it.Tags)
 		if err != nil {
-			return "", fmt.Errorf("第 %d 条能力线: %v", i+1, err)
+			return "", bizErr(fmt.Sprintf("第 %d 条能力线: %v", i+1, err))
 		}
 		it.Tags = tags
 		out = append(out, it)
@@ -291,10 +290,10 @@ func normalizeCapabilities(raw string) (string, error) {
 func normalizeProjects(raw string) (string, error) {
 	var items []Project
 	if err := json.Unmarshal([]byte(raw), &items); err != nil {
-		return "", errors.New("系统配置必须是 JSON 数组")
+		return "", bizErr("系统配置必须是 JSON 数组")
 	}
 	if len(items) > 20 {
-		return "", errors.New("在做的系统最多 20 条")
+		return "", bizErr("在做的系统最多 20 条")
 	}
 	out := make([]Project, 0, len(items))
 	for i, it := range items {
@@ -302,22 +301,22 @@ func normalizeProjects(raw string) (string, error) {
 		it.Kicker = strings.TrimSpace(it.Kicker)
 		it.Desc = strings.TrimSpace(it.Desc)
 		if it.Name == "" {
-			return "", fmt.Errorf("第 %d 个系统名称不能为空", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 个系统名称不能为空", i+1))
 		}
 		if len([]rune(it.Name)) > 100 {
-			return "", fmt.Errorf("第 %d 个系统名称过长", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 个系统名称过长", i+1))
 		}
 		if len([]rune(it.Kicker)) > 160 {
-			return "", fmt.Errorf("第 %d 个系统副标题过长", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 个系统副标题过长", i+1))
 		}
 		if len([]rune(it.Desc)) > 600 {
-			return "", fmt.Errorf("第 %d 个系统描述过长", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 个系统描述过长", i+1))
 		}
 		if it.Span == "" {
 			it.Span = "narrow"
 		}
 		if it.Span != "wide" && it.Span != "narrow" {
-			return "", fmt.Errorf("第 %d 个系统布局只能是 wide 或 narrow", i+1)
+			return "", bizErr(fmt.Sprintf("第 %d 个系统布局只能是 wide 或 narrow", i+1))
 		}
 		it.Github = strings.TrimSpace(it.Github)
 		if it.Github != "" {
@@ -326,18 +325,18 @@ func normalizeProjects(raw string) (string, error) {
 				gh = "https://" + gh
 			}
 			if len([]rune(gh)) > 300 {
-				return "", fmt.Errorf("第 %d 个系统 GitHub 链接过长", i+1)
+				return "", bizErr(fmt.Sprintf("第 %d 个系统 GitHub 链接过长", i+1))
 			}
 			u, err := url.Parse(gh)
 			if err != nil || u.Host == "" || !strings.Contains(u.Host, ".") ||
 				(u.Scheme != "http" && u.Scheme != "https") {
-				return "", fmt.Errorf("第 %d 个系统 GitHub 链接格式不正确", i+1)
+				return "", bizErr(fmt.Sprintf("第 %d 个系统 GitHub 链接格式不正确", i+1))
 			}
 			it.Github = gh
 		}
 		tags, err := normalizeTags(it.Tags)
 		if err != nil {
-			return "", fmt.Errorf("第 %d 个系统: %v", i+1, err)
+			return "", bizErr(fmt.Sprintf("第 %d 个系统: %v", i+1, err))
 		}
 		it.Tags = tags
 		out = append(out, it)
@@ -347,7 +346,7 @@ func normalizeProjects(raw string) (string, error) {
 
 func normalizeTags(tags []string) ([]string, error) {
 	if len(tags) > 12 {
-		return nil, errors.New("标签最多 12 个")
+		return nil, bizErr("标签最多 12 个")
 	}
 	out := make([]string, 0, len(tags))
 	seen := make(map[string]bool, len(tags))
@@ -357,7 +356,7 @@ func normalizeTags(tags []string) ([]string, error) {
 			continue
 		}
 		if len([]rune(t)) > 32 {
-			return nil, errors.New("单个标签不能超过 32 个字符")
+			return nil, bizErr("单个标签不能超过 32 个字符")
 		}
 		seen[t] = true
 		out = append(out, t)

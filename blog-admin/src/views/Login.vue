@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../stores/auth'
 import { useTheme } from '../composables/useTheme'
 import { siteUrl } from '../site'
@@ -12,7 +13,10 @@ const form = reactive({ username: 'admin', password: '' })
 const loading = ref(false)
 
 async function submit() {
-  if (!form.username || !form.password) return
+  if (!form.username.trim() || !form.password.trim()) {
+    ElMessage.warning('请输入用户名和密码')
+    return
+  }
   loading.value = true
   try {
     await auth.login(form.username, form.password)

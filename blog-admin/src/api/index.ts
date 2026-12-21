@@ -19,7 +19,11 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401) {
       localStorage.removeItem('token')
-      window.location.href = `${import.meta.env.BASE_URL}login`
+      // 已在登录页时不要整页刷新（会把刚弹出的错误提示一起销毁，导致登录失败无反馈）
+      const onLogin = window.location.pathname.endsWith('/login')
+      if (!onLogin) {
+        window.location.href = `${import.meta.env.BASE_URL}login`
+      }
     }
     ElMessage.error(err.response?.data?.error || err.message)
     return Promise.reject(err)

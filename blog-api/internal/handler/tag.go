@@ -1,13 +1,11 @@
 package handler
 
 import (
-	"errors"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
 
-	"blog-api/internal/repository"
 	"blog-api/internal/service"
 )
 
@@ -17,7 +15,7 @@ type TagHandler struct{ Svc *service.PostService }
 func (h *TagHandler) AdminList(c *gin.Context) {
 	tags, err := h.Svc.AdminTags()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		respondServiceError(c, err, "", "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": tags})
@@ -36,11 +34,7 @@ func (h *TagHandler) Create(c *gin.Context) {
 	}
 	tag, err := h.Svc.CreateTag(req.Name)
 	if err != nil {
-		if errors.Is(err, repository.ErrTagExists) {
-			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
-			return
-		}
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		respondServiceError(c, err, "", "标签已存在")
 		return
 	}
 	c.JSON(http.StatusCreated, gin.H{"data": tag})
@@ -54,7 +48,7 @@ func (h *TagHandler) Delete(c *gin.Context) {
 		return
 	}
 	if err := h.Svc.DeleteTag(id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		respondServiceError(c, err, "标签不存在", "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})

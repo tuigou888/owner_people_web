@@ -14,7 +14,7 @@ type SettingsHandler struct{ Svc *service.SettingsService }
 func (h *SettingsHandler) Public(c *gin.Context) {
 	all, err := h.Svc.Get()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		respondServiceError(c, err, "", "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": all})
@@ -24,7 +24,7 @@ func (h *SettingsHandler) Public(c *gin.Context) {
 func (h *SettingsHandler) AdminGet(c *gin.Context) {
 	all, err := h.Svc.Get()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		respondServiceError(c, err, "", "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": all})
@@ -34,12 +34,12 @@ func (h *SettingsHandler) AdminGet(c *gin.Context) {
 func (h *SettingsHandler) AdminUpdate(c *gin.Context) {
 	var in map[string]string
 	if err := c.ShouldBindJSON(&in); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "请求体必须是键值对"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "请求体须为 JSON 对象，且所有设置值均为字符串"})
 		return
 	}
 	all, err := h.Svc.Update(in)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		respondServiceError(c, err, "", "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": all})

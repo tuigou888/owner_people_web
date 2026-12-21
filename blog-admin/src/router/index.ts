@@ -22,6 +22,8 @@ const router = createRouter({
         { path: 'media', component: () => import('../views/MediaLibrary.vue'), meta: { title: '媒体库', icon: 'Picture' } },
         { path: 'trash', component: () => import('../views/TrashList.vue'), meta: { title: '回收站', icon: 'Delete' } },
         { path: 'settings', component: () => import('../views/SiteSettings.vue'), meta: { title: '站点设置', icon: 'Setting' } },
+        // 未知路径兜底：在管理端布局内展示 404，而不是白屏
+        { path: ':pathMatch(.*)*', component: () => import('../views/NotFound.vue'), meta: { title: '页面不存在' } },
       ],
     },
   ],

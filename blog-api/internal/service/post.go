@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -76,6 +75,38 @@ type CreatePostInput struct {
 	Publish     bool     `json:"publish"`
 }
 
+// UpdatePostInput 更新文章输入：指针字段区分「未提交」与「提交空值」。
+// 未提交（nil）的字段保持原值，提交的字段才更新；这样部分更新不会误清空正文/标签/状态。
+type UpdatePostInput struct {
+	Title       *string   `json:"title"`
+	Slug        *string   `json:"slug"`
+	Summary     *string   `json:"summary"`
+	ContentMD   *string   `json:"content_md"`
+	ContentHTML *string   `json:"content_html"`
+	CoverURL    *string   `json:"cover_url"`
+	TagNames    *[]string `json:"tags"`
+	Publish     *bool     `json:"publish"`
+}
+
+// validateSlug 校验 slug 合法性：允许中文等常见字符，拒绝路径分隔/穿越与控制字符
+func validateSlug(slug string) error {
+	if slug == "" {
+		return bizErr("标题和 slug 不能为空")
+	}
+	if len([]rune(slug)) > 128 {
+		return bizErr("slug 不能超过 128 个字符")
+	}
+	if strings.Contains(slug, "..") {
+		return bizErr("slug 不能包含 ..")
+	}
+	for _, r := range slug {
+		if r == '/' || r == '\\' || r == '?' || r == '#' || r == '%' || r <= 0x20 || r == 0x7f {
+			return bizErr("slug 不能包含空格、斜杠或特殊字符")
+		}
+	}
+	return nil
+}
+
 func (s *PostService) List(page, pageSize int) ([]model.Post, int64, error) {
 	if page < 1 {
 		page = 1
@@ -123,12 +154,17 @@ func (s *PostService) GetBySlug(slug string) (*model.Post, error) {
 }
 
 func (s *PostService) Create(in CreatePostInput) (*model.Post, error) {
-	if strings.TrimSpace(in.Title) == "" || strings.TrimSpace(in.Slug) == "" {
-		return nil, errors.New("标题和 slug 不能为空")
+	title := strings.TrimSpace(in.Title)
+	slug := strings.TrimSpace(in.Slug)
+	if title == "" || slug == "" {
+		return nil, bizErr("标题和 slug 不能为空")
+	}
+	if err := validateSlug(slug); err != nil {
+		return nil, err
 	}
 	p := &model.Post{
-		Title:       in.Title,
-		Slug:        in.Slug,
+		Title:       title,
+		Slug:        slug,
 		Summary:     in.Summary,
 		ContentMD:   in.ContentMD,
 		ContentHTML: sanitizer.Sanitize(in.ContentHTML),
@@ -196,10 +232,10 @@ func (s *PostService) AdminTags() ([]repository.TagWithCount, error) {
 func (s *PostService) CreateTag(name string) (*model.Tag, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return nil, errors.New("标签名称不能为空")
+		return nil, bizErr("标签名称不能为空")
 	}
 	if len([]rune(name)) > 64 {
-		return nil, errors.New("标签名称不能超过 64 个字符")
+		return nil, bizErr("标签名称不能超过 64 个字符")
 	}
 	return s.TagRepo.Create(name)
 }
@@ -227,43 +263,73 @@ func (s *PostService) AdminGet(id uint64) (*model.Post, error) {
 	return s.Repo.GetByID(id)
 }
 
-func (s *PostService) Update(id uint64, in CreatePostInput) (*model.Post, error) {
-	if strings.TrimSpace(in.Title) == "" || strings.TrimSpace(in.Slug) == "" {
-		return nil, errors.New("标题和 slug 不能为空")
+func (s *PostService) Update(id uint64, in UpdatePostInput) (*model.Post, error) {
+	// 先校验显式提交的字段，再读取文章，避免无效请求产生副作用
+	if in.Title != nil {
+		if strings.TrimSpace(*in.Title) == "" {
+			return nil, bizErr("标题不能为空")
+		}
+	}
+	if in.Slug != nil {
+		if err := validateSlug(strings.TrimSpace(*in.Slug)); err != nil {
+			return nil, err
+		}
 	}
 	p, err := s.Repo.GetByID(id)
 	if err != nil {
 		return nil, err
 	}
 	oldSlug := p.Slug
-	p.Title = in.Title
-	p.Slug = in.Slug
-	p.Summary = in.Summary
-	p.ContentMD = in.ContentMD
-	p.ContentHTML = sanitizer.Sanitize(in.ContentHTML)
-	p.CoverURL = in.CoverURL
-	if in.Publish {
-		p.Status = model.PostStatusPublished
-		if p.PublishedAt == nil {
-			now := time.Now()
-			p.PublishedAt = &now
+	if in.Title != nil {
+		p.Title = strings.TrimSpace(*in.Title)
+	}
+	if in.Slug != nil {
+		p.Slug = strings.TrimSpace(*in.Slug)
+	}
+	if in.Summary != nil {
+		p.Summary = *in.Summary
+	}
+	if in.ContentMD != nil {
+		p.ContentMD = *in.ContentMD
+	}
+	if in.ContentHTML != nil {
+		p.ContentHTML = sanitizer.Sanitize(*in.ContentHTML)
+	}
+	if in.CoverURL != nil {
+		p.CoverURL = *in.CoverURL
+	}
+	if in.Publish != nil {
+		if *in.Publish {
+			p.Status = model.PostStatusPublished
+			if p.PublishedAt == nil {
+				now := time.Now()
+				p.PublishedAt = &now
+			}
+		} else {
+			p.Status = model.PostStatusDraft
 		}
-	} else {
-		p.Status = model.PostStatusDraft
 	}
 	if err := s.Repo.UpdatePost(p); err != nil {
 		return nil, err
 	}
-	tags := make([]model.Tag, 0, len(in.TagNames))
-	for _, name := range in.TagNames {
-		t, err := s.Repo.FindOrCreateTag(strings.TrimSpace(name))
-		if err != nil {
+	// 只有显式提交了 tags 才替换标签，未提交时保留原有标签
+	if in.TagNames != nil {
+		tags := make([]model.Tag, 0, len(*in.TagNames))
+		for _, name := range *in.TagNames {
+			name = strings.TrimSpace(name)
+			if name == "" {
+				continue
+			}
+			t, err := s.Repo.FindOrCreateTag(name)
+			if err != nil {
+				return nil, err
+			}
+			tags = append(tags, t)
+		}
+		if err := s.Repo.ReplaceTags(p, tags); err != nil {
 			return nil, err
 		}
-		tags = append(tags, t)
-	}
-	if err := s.Repo.ReplaceTags(p, tags); err != nil {
-		return nil, err
+		p.Tags = tags
 	}
 	s.syncSearch(p, p.Status == model.PostStatusPublished)
 	s.invalidate(oldSlug, p.Slug)

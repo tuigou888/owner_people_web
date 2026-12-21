@@ -44,7 +44,7 @@ func Setup(db *gorm.DB, rdb *redis.Client, cfg *config.Config, store *storage.Cl
 		PostRepo: &repository.PostRepository{DB: db},
 		Settings: settingsSvc,
 	}
-	comment := &handler.CommentHandler{Svc: commentSvc}
+	comment := &handler.CommentHandler{Svc: commentSvc, RDB: rdb}
 	searchH := &handler.SearchHandler{Client: meili}
 	statsH := &handler.StatsHandler{Svc: stats}
 	siteH := &handler.SiteHandler{Svc: service.NewSiteService(db)}
@@ -58,9 +58,8 @@ func Setup(db *gorm.DB, rdb *redis.Client, cfg *config.Config, store *storage.Cl
 	v1.GET("/search", searchH.Search)
 	v1.GET("/site/overview", siteH.Overview)
 	v1.GET("/site/settings", settingsH.Public)
-	// 提交评论：每 IP 每分钟最多 1 条
-	v1.POST("/posts/:slug/comments",
-		middleware.RateLimit(rdb, "comment", 1, time.Minute), comment.Submit)
+	// 提交评论：每 IP 每分钟最多 1 条（限流在参数校验通过后于 handler 内消费，避免非法请求占配额）
+	v1.POST("/posts/:slug/comments", comment.Submit)
 	v1.POST("/admin/login", auth.Login)
 
 	admin := v1.Group("/admin", middleware.JWTAuth(cfg.JWTSecret))

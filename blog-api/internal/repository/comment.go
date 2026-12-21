@@ -12,6 +12,13 @@ func (r *CommentRepository) Create(c *model.Comment) error {
 	return r.DB.Create(c).Error
 }
 
+// GetByID 按 ID 查询评论（回复时校验父评论存在性/归属用），不存在返回 gorm.ErrRecordNotFound
+func (r *CommentRepository) GetByID(id uint64) (*model.Comment, error) {
+	var c model.Comment
+	err := r.DB.First(&c, id).Error
+	return &c, err
+}
+
 func (r *CommentRepository) ListApproved(postID uint64) ([]model.Comment, error) {
 	var cs []model.Comment
 	err := r.DB.Where("post_id = ? AND status = ?", postID, model.CommentStatusApproved).
@@ -28,10 +35,8 @@ type AdminComment struct {
 
 // ListAll 管理端全量列表（带所属文章标题/slug）；status < 0 表示不过滤状态；q 按作者/邮箱/内容模糊搜索
 func (r *CommentRepository) ListAll(page, pageSize int, status int16, q string) ([]AdminComment, int64, error) {
-	var (
-		total int64
-		cs    []AdminComment
-	)
+	total := int64(0)
+	cs := make([]AdminComment, 0)
 	tx := r.DB.Table("comments").
 		Select("comments.*, posts.title AS post_title, posts.slug AS post_slug").
 		Joins("LEFT JOIN posts ON posts.id = comments.post_id")
@@ -73,9 +78,16 @@ func (r *CommentRepository) CountByStatus() (map[int16]int64, error) {
 	return out, nil
 }
 
+// UpdateStatus 审核单条评论；评论不存在返回 gorm.ErrRecordNotFound
 func (r *CommentRepository) UpdateStatus(id uint64, status int16) error {
-	return r.DB.Model(&model.Comment{}).Where("id = ?", id).
-		Update("status", status).Error
+	res := r.DB.Model(&model.Comment{}).Where("id = ?", id).Update("status", status)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
 }
 
 // UpdateStatusMany 批量审核（在事务内逐条更新）
@@ -84,8 +96,16 @@ func (r *CommentRepository) UpdateStatusMany(ids []uint64, status int16) (int64,
 	return res.RowsAffected, res.Error
 }
 
+// Delete 删除单条评论；评论不存在返回 gorm.ErrRecordNotFound
 func (r *CommentRepository) Delete(id uint64) error {
-	return r.DB.Delete(&model.Comment{}, id).Error
+	res := r.DB.Delete(&model.Comment{}, id)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
 }
 
 // DeleteMany 批量删除评论

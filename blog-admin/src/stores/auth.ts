@@ -9,9 +9,12 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     async login(username: string, password: string) {
       const res: any = await api.post('/api/v1/admin/login', { username, password })
-      this.token = res.token
+      // 后端已统一使用 { data: { token, expires_in } } 包装
+      const token = res?.data?.token
+      if (!token) throw new Error('登录响应格式异常')
+      this.token = token
       this.username = username
-      localStorage.setItem('token', res.token)
+      localStorage.setItem('token', token)
       localStorage.setItem('admin-username', username)
     },
     logout() {

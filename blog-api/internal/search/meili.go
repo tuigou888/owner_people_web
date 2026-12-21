@@ -67,8 +67,10 @@ func (c *Client) DeletePost(id uint64) {
 
 // SearchPosts 返回原始 Hit（map[string]json.RawMessage，含 _formatted 高亮片段）
 func (c *Client) SearchPosts(q string, limit int64) ([]meilisearch.Hit, int64, error) {
+	// 仅返回列表展示所需字段，避免把索引里的完整正文 content（即原始 Markdown）带给客户端
 	resp, err := c.index.Search(context.Background(), q, &meilisearch.SearchRequest{
 		Limit:                 limit,
+		AttributesToRetrieve:  []string{"id", "slug", "title", "summary"},
 		AttributesToHighlight: []string{"title", "summary"},
 		HighlightPreTag:       "<mark>",
 		HighlightPostTag:      "</mark>",
