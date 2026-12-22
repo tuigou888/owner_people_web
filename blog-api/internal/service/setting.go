@@ -28,6 +28,12 @@ type Project struct {
 	Github string   `json:"github"` // GitHub 仓库链接，空表示不显示入口
 }
 
+// HeaderNavItem 站点头部导航条目
+type HeaderNavItem struct {
+	Label string `json:"label"`
+	Href  string `json:"href"`
+}
+
 var defaultCapabilities = []Capability{
 	{
 		Title: "AI 工程",
@@ -117,6 +123,7 @@ var allowedSettingKeys = map[string]bool{
 	"projects_title": true,
 	"projects_desc":  true,
 	"projects":       true,
+	"header_nav":     true, // 头部导航条目（JSON 字符串）
 }
 
 // 未配置时的默认值（与读者端原有文案保持一致）
@@ -135,6 +142,12 @@ var defaultSettings = map[string]string{
 	"projects_title": "在做的系统",
 	"projects_desc":  "挑四个有代表性的：一个用模型做决策，一个用规则抓形态，一个解决数据呈现，一个跑通业务闭环。",
 	"projects":       mustJSON(defaultProjects),
+	"header_nav": mustJSON([]HeaderNavItem{
+		{Label: "文章", Href: "/posts"},
+		{Label: "归档", Href: "/posts"},
+		{Label: "关于", Href: "/#about"},
+		{Label: "联系", Href: "/#contact"},
+	}),
 }
 
 type SettingsService struct {
@@ -233,6 +246,12 @@ func (s *SettingsService) Update(in map[string]string) (map[string]string, error
 			v = nv
 		case "projects":
 			nv, err := normalizeProjects(v)
+			if err != nil {
+				return nil, err
+			}
+			v = nv
+		case "header_nav":
+			nv, err := normalizeHeaderNav(v)
 			if err != nil {
 				return nil, err
 			}
@@ -344,6 +363,41 @@ func normalizeProjects(raw string) (string, error) {
 	return marshalNoEscape(out)
 }
 
+// normalizeHeaderNav 校验并规范化头部导航 JSON
+func normalizeHeaderNav(raw string) (string, error) {
+	var items []HeaderNavItem
+	if err := json.Unmarshal([]byte(raw), &items); err != nil {
+		return "", bizErr("头部导航必须是 JSON 数组")
+	}
+	if len(items) > 10 {
+		return "", bizErr("头部导航最多 10 项")
+	}
+	out := make([]HeaderNavItem, 0, len(items))
+	for i, item := range items {
+		item.Label = strings.TrimSpace(item.Label)
+		item.Href = strings.TrimSpace(item.Href)
+		if item.Label == "" || len([]rune(item.Label)) > 32 {
+			return "", bizErr(fmt.Sprintf("第 %d 个导航标签需为 1 至 32 个字符", i+1))
+		}
+		if item.Href == "" || len([]rune(item.Href)) > 300 || strings.Contains(item.Href, "\\") || strings.ContainsAny(item.Href, "\r\n\t ") {
+			return "", bizErr(fmt.Sprintf("第 %d 个导航地址无效", i+1))
+		}
+		if strings.HasPrefix(item.Href, "/") {
+			if strings.HasPrefix(item.Href, "//") {
+				return "", bizErr(fmt.Sprintf("第 %d 个导航地址不能使用协议相对 URL", i+1))
+			}
+		} else {
+			u, err := url.Parse(item.Href)
+			if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" || u.User != nil {
+				return "", bizErr(fmt.Sprintf("第 %d 个导航地址仅支持站内路径或 HTTP(S) 链接", i+1))
+			}
+		}
+		out = append(out, item)
+	}
+	return marshalNoEscape(out)
+}
+
+// normalizeTags 校验并规范化标签
 func normalizeTags(tags []string) ([]string, error) {
 	if len(tags) > 12 {
 		return nil, bizErr("标签最多 12 个")

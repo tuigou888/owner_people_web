@@ -13,6 +13,7 @@ export interface SiteSettings {
   projects_title?: string
   projects_desc?: string
   projects?: string
+  header_nav?: string
 }
 
 /**

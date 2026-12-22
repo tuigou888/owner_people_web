@@ -4,6 +4,18 @@ import { ElMessage } from 'element-plus'
 import api from '../api'
 import PageHeader from '../components/PageHeader.vue'
 
+interface HeaderNavItem {
+  label: string
+  href: string
+}
+
+const defaultHeaderNav: HeaderNavItem[] = [
+  { label: '文章', href: '/posts' },
+  { label: '归档', href: '/posts' },
+  { label: '关于', href: '/#about' },
+  { label: '联系', href: '/#contact' },
+]
+
 const loading = ref(false)
 const saving = ref(false)
 const loaded = ref(false)
@@ -16,7 +28,21 @@ const form = reactive({
   icp: '',
   site_started_at: '',
   comments_enabled: true,
+  header_nav: [...defaultHeaderNav],
 })
+
+function parseHeaderNav(raw: unknown): HeaderNavItem[] {
+  if (typeof raw !== 'string' || !raw) return defaultHeaderNav.map((item) => ({ ...item }))
+  try {
+    const value = JSON.parse(raw)
+    if (!Array.isArray(value)) return defaultHeaderNav.map((item) => ({ ...item }))
+    return value
+      .filter((item) => item && typeof item === 'object')
+      .map((item) => ({ label: String(item.label ?? ''), href: String(item.href ?? '') }))
+  } catch {
+    return defaultHeaderNav.map((item) => ({ ...item }))
+  }
+}
 
 async function load() {
   loading.value = true
@@ -30,13 +56,36 @@ async function load() {
     form.icp = d.icp ?? ''
     form.site_started_at = d.site_started_at ?? ''
     form.comments_enabled = d.comments_enabled !== '0'
+    form.header_nav = parseHeaderNav(d.header_nav)
     loaded.value = true
   } finally {
     loading.value = false
   }
 }
 
+function addHeaderNav() {
+  if (form.header_nav.length >= 10) return
+  form.header_nav.push({ label: '', href: '' })
+}
+
+function removeHeaderNav(index: number) {
+  form.header_nav.splice(index, 1)
+}
+
+function moveHeaderNav(index: number, direction: -1 | 1) {
+  const next = index + direction
+  if (next < 0 || next >= form.header_nav.length) return
+  const [item] = form.header_nav.splice(index, 1)
+  form.header_nav.splice(next, 0, item)
+}
+
 async function save() {
+  for (let i = 0; i < form.header_nav.length; i++) {
+    if (!form.header_nav[i].label.trim() || !form.header_nav[i].href.trim()) {
+      ElMessage.warning(`第 ${i + 1} 个头部导航需要填写标签和跳转地址`)
+      return
+    }
+  }
   saving.value = true
   try {
     await api.put('/api/v1/admin/settings', {
@@ -47,6 +96,7 @@ async function save() {
       icp: form.icp,
       site_started_at: form.site_started_at,
       comments_enabled: form.comments_enabled ? '1' : '0',
+      header_nav: JSON.stringify(form.header_nav),
     })
     ElMessage.success('站点设置已保存')
   } finally {
@@ -63,7 +113,7 @@ onMounted(load)
 
 <template>
   <div class="site-settings">
-    <PageHeader title="站点设置" desc="站点基本信息、SEO 描述与评论开关（对读者端即时生效）">
+    <PageHeader title="站点设置" desc="站点基本信息、头部导航、SEO 描述与评论开关（对读者端即时生效）">
       <template #actions>
         <el-button :disabled="saving || !loaded" @click="reset">还原</el-button>
         <el-button type="primary" :loading="saving" :disabled="!loaded" @click="save">
@@ -94,6 +144,33 @@ onMounted(load)
           <el-input v-model="form.site_footer" maxlength="120" show-word-limit placeholder="版权与技术支持信息" />
           <span class="field-hint">显示在读者端页面底部</span>
         </label>
+      </section>
+
+      <!-- 头部导航 -->
+      <section class="set-panel glass-panel">
+        <h3 class="set-title"><el-icon><Menu /></el-icon> 头部导航</h3>
+        <p class="field-hint nav-hint">配置读者端顶部导航的显示标签与跳转地址。支持站内路径（如 /posts、/#about）及 HTTP(S) 外链，顺序即显示顺序。</p>
+        <div class="nav-items">
+          <div v-for="(item, i) in form.header_nav" :key="i" class="nav-item">
+            <span class="nav-index mono">NAV / {{ String(i + 1).padStart(2, '0') }}</span>
+            <label class="field">
+              <span class="field-label">显示标签</span>
+              <el-input v-model="item.label" maxlength="32" placeholder="例如：文章" />
+            </label>
+            <label class="field">
+              <span class="field-label">跳转地址</span>
+              <el-input v-model="item.href" maxlength="300" placeholder="例如：/posts 或 https://example.com" />
+            </label>
+            <div class="nav-actions">
+              <el-button text :disabled="i === 0" @click="moveHeaderNav(i, -1)">上移</el-button>
+              <el-button text :disabled="i === form.header_nav.length - 1" @click="moveHeaderNav(i, 1)">下移</el-button>
+              <el-button text type="danger" @click="removeHeaderNav(i)">删除</el-button>
+            </div>
+          </div>
+        </div>
+        <el-button class="add-nav-btn" plain :disabled="form.header_nav.length >= 10" @click="addHeaderNav">
+          <el-icon><Plus /></el-icon>&nbsp;添加导航项
+        </el-button>
       </section>
 
       <!-- 备案与运行时间 -->
@@ -211,6 +288,75 @@ onMounted(load)
   font-size: 11.5px;
   color: var(--faint);
   margin-top: 6px;
+}
+
+.nav-hint {
+  margin: -8px 0 16px;
+}
+
+.nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav-item {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--ghost-bg);
+}
+
+.nav-index {
+  align-self: center;
+  color: var(--pink);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.nav-item .field {
+  min-width: 0;
+  margin: 0;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  white-space: nowrap;
+}
+
+.add-nav-btn {
+  width: 100%;
+  margin-top: 12px;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--fg-dim);
+}
+
+.add-nav-btn:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent-a40);
+  background: var(--accent-a08);
+}
+
+@media (max-width: 760px) {
+  .nav-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .nav-index {
+    align-self: auto;
+  }
+
+  .nav-actions {
+    justify-content: flex-end;
+  }
 }
 
 .switch-row {

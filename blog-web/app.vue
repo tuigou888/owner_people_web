@@ -3,6 +3,44 @@ const kw = ref('')
 const { theme, toggle } = useTheme()
 const { settings } = useSiteSettings()
 
+interface HeaderNavItem {
+  label: string
+  href: string
+}
+
+const defaultHeaderNav: HeaderNavItem[] = [
+  { label: '文章', href: '/posts' },
+  { label: '归档', href: '/posts' },
+  { label: '关于', href: '/#about' },
+  { label: '联系', href: '/#contact' },
+]
+
+function parseHeaderNav(raw?: string): HeaderNavItem[] {
+  if (!raw) return defaultHeaderNav
+  try {
+    const items = JSON.parse(raw)
+    if (!Array.isArray(items)) return defaultHeaderNav
+    const valid = items.filter((item): item is HeaderNavItem => {
+      if (!item || typeof item.label !== 'string' || typeof item.href !== 'string') return false
+      const label = item.label.trim()
+      const href = item.href.trim()
+      if (!label || label.length > 32 || !href || href.length > 300 || href.includes('\\')) return false
+      if (href.startsWith('/') && !href.startsWith('//')) return true
+      try {
+        const url = new URL(href)
+        return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password
+      } catch {
+        return false
+      }
+    }).map((item) => ({ label: item.label.trim(), href: item.href.trim() }))
+    return valid
+  } catch {
+    return defaultHeaderNav
+  }
+}
+
+const headerNav = computed(() => parseHeaderNav(settings.value?.header_nav))
+const isExternalHref = (href: string) => /^https?:\/\//i.test(href)
 const siteTitle = computed(() => settings.value?.site_title || '贾晓宸的技术博客')
 const footerText = computed(() => settings.value?.site_footer || 'Nuxt 3 + Gin + PostgreSQL')
 // 备案号：非空才显示
@@ -50,15 +88,27 @@ function goSearch() {
     <header class="site-header">
       <div class="header-inner">
         <NuxtLink to="/" class="brand">
-          贾晓宸<span class="brand-dot">.</span>
+          贾晓宸<span class="brand-dot">://</span>
         </NuxtLink>
-        <nav>
-          <NuxtLink to="/">主页</NuxtLink>
-          <NuxtLink to="/posts">文章</NuxtLink>
-          <NuxtLink to="/docs">文档</NuxtLink>
+        <nav class="site-nav" aria-label="主导航">
+          <template v-for="(item, index) in headerNav" :key="`${item.href}-${index}`">
+            <a
+              v-if="isExternalHref(item.href)"
+              :href="item.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nav-link"
+            >
+              <span class="nav-prefix">//</span>{{ item.label }}
+            </a>
+            <NuxtLink v-else :to="item.href" class="nav-link">
+              <span class="nav-prefix">//</span>{{ item.label }}
+            </NuxtLink>
+          </template>
           <form class="site-search" @submit.prevent="goSearch">
             <input v-model="kw" placeholder="搜索文章…" aria-label="搜索文章" />
           </form>
+          <div class="system-status"><i /> SYSTEM ONLINE</div>
           <button
             type="button"
             class="theme-toggle"
