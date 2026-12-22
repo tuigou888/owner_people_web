@@ -42,6 +42,12 @@ function parseHeaderNav(raw?: string): HeaderNavItem[] {
 const headerNav = computed(() => parseHeaderNav(settings.value?.header_nav))
 const isExternalHref = (href: string) => /^https?:\/\//i.test(href)
 const siteTitle = computed(() => settings.value?.site_title || '贾晓宸的技术博客')
+// 页脚版权前缀：支持 {year} 占位符，未配置时使用默认前缀
+const footerPrefix = computed(() => {
+  const raw = (settings.value?.site_footer_prefix ?? '').trim()
+  const tpl = raw || '© {year} 贾晓宸:// —'
+  return tpl.replace(/\{year\}/g, String(new Date().getFullYear()))
+})
 // 旧默认文案视为未配置，平滑切换到新版页脚主文案
 const footerText = computed(() => {
   const v = (settings.value?.site_footer || '').trim()
@@ -152,7 +158,7 @@ function goSearch() {
     <footer class="site-footer">
       <div class="footer-inner">
         <p class="footer-main">
-          <span class="footer-copy">© {{ new Date().getFullYear() }} 贾晓宸:// —</span>
+          <span class="footer-copy">{{ footerPrefix }}</span>
           <span class="footer-tail">
             <template v-for="(token, i) in footerTokens" :key="i">
               <svg

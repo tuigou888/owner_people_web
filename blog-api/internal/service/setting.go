@@ -108,14 +108,15 @@ func marshalNoEscape(v any) (string, error) {
 
 // 站点设置支持的键（管理端只能修改这些，未知键拒绝，避免脏数据）
 var allowedSettingKeys = map[string]bool{
-	"site_title":        true, // 站点标题
-	"site_tagline":      true, // 站点副标题 / 一句话简介
-	"site_description":  true, // SEO 描述
-	"site_footer":       true, // 页脚版权文案
-	"site_footer_quote": true, // 页脚第二行箴言
-	"comments_enabled":  true, // 是否开放评论："1" 开启 / "0" 关闭
-	"icp":               true, // 备案号（页脚展示）
-	"site_started_at":   true, // 建站日期 YYYY-MM-DD（页脚计算运行时间）
+	"site_title":         true, // 站点标题
+	"site_tagline":       true, // 站点副标题 / 一句话简介
+	"site_description":   true, // SEO 描述
+	"site_footer":        true, // 页脚版权文案
+	"site_footer_prefix": true, // 页脚版权前缀（支持 {year} 占位符）
+	"site_footer_quote":  true, // 页脚第二行箴言
+	"comments_enabled":   true, // 是否开放评论："1" 开启 / "0" 关闭
+	"icp":                true, // 备案号（页脚展示）
+	"site_started_at":    true, // 建站日期 YYYY-MM-DD（页脚计算运行时间）
 
 	// 首页「能力线」「在做的系统」板块配置（JSON 字符串）
 	"skills_title":   true,
@@ -131,14 +132,15 @@ var allowedSettingKeys = map[string]bool{
 const legacySiteFooter = "Nuxt 3 + Gin + PostgreSQL"
 
 var defaultSettings = map[string]string{
-	"site_title":        "贾晓宸的技术博客",
-	"site_tagline":      "AI 工程与安全研究",
-	"site_description":  "贾晓宸的个人技术博客，记录 AI 工程、安全研究与量化策略。",
-	"site_footer":       "用 ♥ 和过量的咖啡因构建于夜之城",
-	"site_footer_quote": "未来已来，只是分布不均。",
-	"comments_enabled":  "1",
-	"icp":               "",
-	"site_started_at":   "",
+	"site_title":         "贾晓宸的技术博客",
+	"site_tagline":       "AI 工程与安全研究",
+	"site_description":   "贾晓宸的个人技术博客，记录 AI 工程、安全研究与量化策略。",
+	"site_footer":        "用 ♥ 和过量的咖啡因构建于夜之城",
+	"site_footer_prefix": "© {year} 贾晓宸:// —",
+	"site_footer_quote":  "未来已来，只是分布不均。",
+	"comments_enabled":   "1",
+	"icp":                "",
+	"site_started_at":    "",
 
 	"skills_title":   "四条能力线",
 	"skills_desc":    "不是罗列技能点，而是我正在持续投入、并能交付产出的方向。",
@@ -249,6 +251,10 @@ func (s *SettingsService) Update(in map[string]string) (map[string]string, error
 		case "site_footer":
 			if len([]rune(v)) > 120 {
 				return nil, bizErr("页脚文案不能超过 120 个字符")
+			}
+		case "site_footer_prefix":
+			if len([]rune(v)) > 120 {
+				return nil, bizErr("页脚版权前缀不能超过 120 个字符")
 			}
 		case "site_footer_quote":
 			if len([]rune(v)) > 160 {

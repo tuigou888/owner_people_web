@@ -25,6 +25,7 @@ const form = reactive({
   site_tagline: '',
   site_description: '',
   site_footer: '',
+  site_footer_prefix: '',
   site_footer_quote: '',
   icp: '',
   site_started_at: '',
@@ -54,6 +55,7 @@ async function load() {
     form.site_tagline = d.site_tagline ?? ''
     form.site_description = d.site_description ?? ''
     form.site_footer = d.site_footer ?? ''
+    form.site_footer_prefix = d.site_footer_prefix ?? ''
     form.site_footer_quote = d.site_footer_quote ?? ''
     form.icp = d.icp ?? ''
     form.site_started_at = d.site_started_at ?? ''
@@ -95,6 +97,7 @@ async function save() {
       site_tagline: form.site_tagline,
       site_description: form.site_description,
       site_footer: form.site_footer,
+      site_footer_prefix: form.site_footer_prefix,
       site_footer_quote: form.site_footer_quote,
       icp: form.icp,
       site_started_at: form.site_started_at,
@@ -141,6 +144,23 @@ onMounted(load)
           <el-input v-model="form.site_tagline" maxlength="120" show-word-limit placeholder="例如：AI 工程与安全研究" />
           <span class="field-hint">显示在站点描述与首页</span>
         </label>
+      </section>
+
+      <!-- 页脚内容：独立于「备案与运行时间」，修改页脚文字不会影响备案号 -->
+      <section class="set-panel glass-panel">
+        <h3 class="set-title"><el-icon><Postcard /></el-icon> 页脚内容</h3>
+        <p class="field-hint nav-hint">以下三项只控制读者端页脚的文字内容，保存时不会改动「备案号」与「建站日期」。</p>
+
+        <label class="field">
+          <span class="field-label">页脚版权前缀</span>
+          <el-input
+            v-model="form.site_footer_prefix"
+            maxlength="120"
+            show-word-limit
+            placeholder="例如：© {year} 贾晓宸:// —"
+          />
+          <span class="field-hint">显示在页脚第一行开头，支持 {year} 占位符（自动替换为当前年份）；留空使用默认前缀</span>
+        </label>
 
         <label class="field">
           <span class="field-label">页脚主文案</span>
@@ -150,7 +170,7 @@ onMounted(load)
             show-word-limit
             placeholder="例如：用 ♥ 和过量的咖啡因构建于夜之城"
           />
-          <span class="field-hint">显示在页脚版权行「© 年份 站点名:// —」之后；其中的 ♥ 或 💗 会渲染为粉色爱心，留空使用默认文案</span>
+          <span class="field-hint">接在版权前缀之后显示；其中的 ♥ 或 💗 会渲染为粉色爱心，留空使用默认文案</span>
         </label>
 
         <label class="field">
