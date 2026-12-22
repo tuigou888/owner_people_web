@@ -3,6 +3,7 @@ export interface SiteSettings {
   site_tagline: string
   site_description: string
   site_footer: string
+  site_footer_quote?: string
   comments_enabled: string
   icp?: string
   site_started_at?: string

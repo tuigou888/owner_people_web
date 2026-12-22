@@ -53,6 +53,7 @@
   --blob-c: rgba(255, 45, 120, 0.26);
   --horizon-glow: rgba(198, 242, 78, 0.18);
   --pink: #ff2d78;
+  --heart: #ff2bd6;
   --beam: rgba(79, 240, 208, 0.055);
   --scanline: rgba(0, 0, 0, 0.16);
 
@@ -143,6 +144,7 @@
   --blob-c: rgba(176, 141, 87, 0.2);
   --horizon-glow: rgba(178, 58, 46, 0.12);
   --pink: #b08d57;
+  --heart: #b23a2e;
   --beam: rgba(47, 107, 132, 0.05);
   --scanline: rgba(46, 40, 34, 0.05);
 
@@ -386,38 +388,98 @@ h4 {
   }
 }
 
+/* 页脚：居中双行等宽终端风格（参考 NEON://GHOST 页脚） */
 .site-footer {
-  border-top: 1px solid var(--border);
-  padding: 22px 0;
+  border-top: 1px solid var(--aqua-a20);
+  padding: 34px 24px 38px;
   color: var(--faint);
+  font-family: var(--mono);
   font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
   background: transparent;
 }
 
 .footer-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-main {
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 18px;
+  justify-content: center;
+  gap: 6px;
+  color: var(--faint);
+  letter-spacing: 0.02em;
 }
 
-.footer-line {
+.footer-copy,
+.footer-tail {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.footer-tail {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footer-heart {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  fill: currentColor;
+  color: var(--heart);
+  filter: drop-shadow(0 0 6px var(--heart));
+  transform: translateY(-1px);
+}
+
+.footer-quote {
+  margin: 0;
   color: var(--faint);
-  text-decoration: none;
-  transition: color 0.2s;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+/* 运行时间与备案号：有配置时才追加一行，视觉上弱于主文案 */
+.footer-meta {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  color: var(--faint);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+
+.footer-runtime {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .footer-runtime::before {
   content: '▮';
   color: var(--accent);
-  font-size: 9px;
+  font-size: 8px;
   opacity: 0.8;
+}
+
+.footer-icp {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s;
 }
 
 .footer-icp:hover {

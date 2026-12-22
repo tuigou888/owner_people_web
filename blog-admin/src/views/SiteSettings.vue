@@ -25,6 +25,7 @@ const form = reactive({
   site_tagline: '',
   site_description: '',
   site_footer: '',
+  site_footer_quote: '',
   icp: '',
   site_started_at: '',
   comments_enabled: true,
@@ -53,6 +54,7 @@ async function load() {
     form.site_tagline = d.site_tagline ?? ''
     form.site_description = d.site_description ?? ''
     form.site_footer = d.site_footer ?? ''
+    form.site_footer_quote = d.site_footer_quote ?? ''
     form.icp = d.icp ?? ''
     form.site_started_at = d.site_started_at ?? ''
     form.comments_enabled = d.comments_enabled !== '0'
@@ -93,6 +95,7 @@ async function save() {
       site_tagline: form.site_tagline,
       site_description: form.site_description,
       site_footer: form.site_footer,
+      site_footer_quote: form.site_footer_quote,
       icp: form.icp,
       site_started_at: form.site_started_at,
       comments_enabled: form.comments_enabled ? '1' : '0',
@@ -140,9 +143,25 @@ onMounted(load)
         </label>
 
         <label class="field">
-          <span class="field-label">页脚文案</span>
-          <el-input v-model="form.site_footer" maxlength="120" show-word-limit placeholder="版权与技术支持信息" />
-          <span class="field-hint">显示在读者端页面底部</span>
+          <span class="field-label">页脚主文案</span>
+          <el-input
+            v-model="form.site_footer"
+            maxlength="120"
+            show-word-limit
+            placeholder="例如：用 ♥ 和过量的咖啡因构建于夜之城"
+          />
+          <span class="field-hint">显示在页脚版权行「© 年份 站点名:// —」之后；其中的 ♥ 或 💗 会渲染为粉色爱心，留空使用默认文案</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">页脚箴言</span>
+          <el-input
+            v-model="form.site_footer_quote"
+            maxlength="160"
+            show-word-limit
+            placeholder="例如：未来已来，只是分布不均。"
+          />
+          <span class="field-hint">显示在页脚第二行（自动加「」）；留空使用默认箴言</span>
         </label>
       </section>
 

@@ -42,7 +42,25 @@ function parseHeaderNav(raw?: string): HeaderNavItem[] {
 const headerNav = computed(() => parseHeaderNav(settings.value?.header_nav))
 const isExternalHref = (href: string) => /^https?:\/\//i.test(href)
 const siteTitle = computed(() => settings.value?.site_title || '贾晓宸的技术博客')
-const footerText = computed(() => settings.value?.site_footer || 'Nuxt 3 + Gin + PostgreSQL')
+// 旧默认文案视为未配置，平滑切换到新版页脚主文案
+const footerText = computed(() => {
+  const v = (settings.value?.site_footer || '').trim()
+  if (!v || v === 'Nuxt 3 + Gin + PostgreSQL') return '用 ♥ 和过量的咖啡因构建于夜之城'
+  return v
+})
+const footerQuote = computed(() => {
+  const v = (settings.value?.site_footer_quote || '').trim()
+  if (!v) return '未来已来，只是分布不均。'
+  // 管理端已带「」时不再重复包裹
+  return v.replace(/^「/, '').replace(/」$/, '')
+})
+const footerTokens = computed(() =>
+  footerText.value
+    .split(/([♥💗])/)
+    .map((t) => t.trim())
+    .filter(Boolean),
+)
+const isHeart = (token: string) => token === '♥' || token === '💗'
 // 备案号：非空才显示
 const icp = computed(() => settings.value?.icp || '')
 
@@ -133,21 +151,35 @@ function goSearch() {
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span class="footer-line">
-          © {{ new Date().getFullYear() }} 贾晓宸 · {{ footerText }}
-        </span>
-        <span v-if="runtimeText" class="footer-line footer-runtime">
-          本站已运行 {{ runtimeText }}
-        </span>
-        <a
-          v-if="icp"
-          class="footer-line footer-icp"
-          href="https://beian.miit.gov.cn/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {{ icp }}
-        </a>
+        <p class="footer-main">
+          <span class="footer-copy">© {{ new Date().getFullYear() }} 贾晓宸:// —</span>
+          <span class="footer-tail">
+            <template v-for="(token, i) in footerTokens" :key="i">
+              <svg
+                v-if="isHeart(token)"
+                class="footer-heart"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+              <span v-else>{{ token }}</span>
+            </template>
+          </span>
+        </p>
+        <p class="footer-quote">「{{ footerQuote }}」</p>
+        <p v-if="runtimeText || icp" class="footer-meta">
+          <span v-if="runtimeText" class="footer-runtime">本站已运行 {{ runtimeText }}</span>
+          <a
+            v-if="icp"
+            class="footer-icp"
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ icp }}
+          </a>
+        </p>
       </div>
     </footer>
   </div>

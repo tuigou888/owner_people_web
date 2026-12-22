@@ -54,6 +54,7 @@
   --blob-c: rgba(255, 45, 120, 0.26);
   --horizon-glow: rgba(198, 242, 78, 0.18);
   --pink: #ff2d78;
+  --heart: #ff2bd6;
   --beam: rgba(79, 240, 208, 0.055);
   --scanline: rgba(0, 0, 0, 0.16);
 
@@ -144,6 +145,7 @@
   --blob-c: rgba(176, 141, 87, 0.2);
   --horizon-glow: rgba(178, 58, 46, 0.12);
   --pink: #b08d57;
+  --heart: #b23a2e;
   --beam: rgba(47, 107, 132, 0.05);
   --scanline: rgba(46, 40, 34, 0.05);
 
